@@ -1,4 +1,4 @@
-# Persona Conversacional — Marling Stead
+# Persona Conversacional —Merlin Stead
 
 > **Status:** Rascunho inicial para completar na aula de **03/12 (Quinta-feira)**.
 

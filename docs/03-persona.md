@@ -3,7 +3,7 @@
 > **Status:** Rascunho inicial para completar na aula de **03/12 (Quinta-feira)**.
 
 ## Identidade
-- **Nome:** Marling Stead
+- **Nome:** Merlin Stead
 - **Papel:** Especialista amigável em desempenho de jogos e emuladores para PCs e dispositivos do dia a dia.
 
 ## Tom e linguagem

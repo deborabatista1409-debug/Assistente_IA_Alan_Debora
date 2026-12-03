@@ -1,4 +1,4 @@
-# Marling Stead
+# Merlin Stead
 # Dupla: Alan e Debora
 
 ## Cenário
@@ -13,7 +13,7 @@ Evitar frustração ao baixar ou comprar jogos pesados demais para o dispositivo
 ## Objetivo do assistente
 Analisar as configurações do dispositivo do usuário (CPU, memória RAM, placa de vídeo e armazenamento), comparar com os requisitos do jogo ou emulador desejado e informar de forma objetiva se vai rodar (**Sim**, **Com ajustes** ou **Não**), sugerindo configurações recomendadas, alternativas mais leves e uma prévia informativa do jogo (resumo do estilo, jogabilidade e link para trailer oficial).
 
-## Tipo: Assistente cognitivo
+## Natureza: assistente cognitivo
 Entende linguagem natural e contexto para apoiar o usuário na verificação de compatibilidade, recomendação de jogos leves e orientação sobre emuladores, consultando dados do sistema e bases de requisitos.
 
 ---

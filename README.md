@@ -4,7 +4,8 @@ Projeto integrador da disciplina **Planejamento de Assistentes em IA** (Curso T�
 
 - **Dupla:** Alan e Debora
 - **Professor:** Maik Elamide
-- **Tipo:** Assistente cognitivo
+- **Categoria:** Informativo (principal), com suporte (secundário)
+- **Natureza:** Assistente cognitivo conversacional
 
 ## O que é o Merlin Stead?
 Um assistente em IA criado para ajudar quem gosta de jogar no dia a dia a descobrir rapidamente se um jogo ou emulador vai rodar bem no seu dispositivo, sem precisar perder tempo pesquisando especificações técnicas.

@@ -1,5 +1,5 @@
 # Requisitos do assistente
-# Marling Stead · Dupla: Alan e Debora
+# Merlin Stead · Dupla: Alan e Debora
 
 ## Problema e público-alvo
 
@@ -14,6 +14,19 @@ Pessoas que gostam de jogar no dia a dia perdem muito tempo pesquisando se um jo
 | **Em que canal?** | Chat web / navegador (ou WhatsApp, conforme plataforma escolhida na Semana 2) |
 | **Familiaridade com tecnologia?** | Baixa a média (muitos não sabem identificar CPU, GPU ou ler tabelas de requisitos) |
 | **Que linguagem entende?** | Simples, direta e em português, traduzindo termos técnicos (RAM, GPU, FPS) |
+
+---
+
+## Categoria do assistente
+
+| Categoria | Aplicação no Merlin Stead |
+| :--- | :--- |
+| **Informativo (principal)** | Compara o hardware com os requisitos de jogos e emuladores, apresenta um veredito e explica o resultado. |
+| **Suporte (complementar)** | Ajuda a encontrar as especificações do dispositivo, esclarece dúvidas e orienta próximos passos. |
+| **Transacional** | Não se aplica: o assistente não realiza compras, reservas ou outras transações. |
+| **Automação** | Não se aplica ao escopo atual: o assistente não instala jogos nem altera configurações ou drivers. |
+
+O Merlin informa e orienta; decisões de compra e alterações no dispositivo continuam sob responsabilidade do usuário.
 
 ---
 
@@ -39,7 +52,7 @@ Pessoas que gostam de jogar no dia a dia perdem muito tempo pesquisando se um jo
 
 ## Prioridades (MoSCoW)
 
-| Categoria | Significado | Funcionalidades do Marling Stead |
+| Categoria | Significado | Funcionalidades do Merlin Stead |
 | :--- | :--- | :--- |
 | **Must** | Indispensável | Receber/guiar coleta de specs do PC; comparar com requisitos do jogo; dar veredito claro (*Roda / No mínimo / Não roda*); fallback seguro |
 | **Should** | Importante | Sugerir ajustes gráficos e 2 alternativas mais leves quando não rodar; guia básico de emuladores compatíveis |

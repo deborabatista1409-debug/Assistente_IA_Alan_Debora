@@ -1,4 +1,4 @@
-# Fluxos de Conversação e Intents — Marling Stead
+# Fluxos de Conversação e Intents — Merlin Stead
 
 > **Status:** Estrutura inicial para completar na aula de **04/12 (Sexta-feira)**.
 

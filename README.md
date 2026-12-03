@@ -1,4 +1,4 @@
-# Marling Stead — Assistente de Compatibilidade para Jogos e Emuladores
+# Merlin Stead — Assistente de Compatibilidade para Jogos e Emuladores
 
 Projeto integrador da disciplina **Planejamento de Assistentes em IA** (Curso Técnico em Inteligência Artificial · CETAM Maués).
 
@@ -6,7 +6,7 @@ Projeto integrador da disciplina **Planejamento de Assistentes em IA** (Curso T�
 - **Professor:** Maik Elamide
 - **Tipo:** Assistente cognitivo
 
-## O que é o Marling Stead?
+## O que é o Merlin Stead?
 Um assistente em IA criado para ajudar quem gosta de jogar no dia a dia a descobrir rapidamente se um jogo ou emulador vai rodar bem no seu dispositivo, sem precisar perder tempo pesquisando especificações técnicas.
 
 ## Documentação do projeto

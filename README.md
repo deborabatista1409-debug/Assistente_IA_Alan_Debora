@@ -13,8 +13,8 @@ Um assistente em IA criado para ajudar quem gosta de jogar no dia a dia a descob
 ## Documentação do projeto
 - [01 — Problema e proposta inicial](docs/01-problema.md)
 - [02 — Requisitos, MoSCoW, escopo e critérios de sucesso](docs/02-requisitos.md)
-- [03 — Persona conversacional](docs/03-persona.md) *(em andamento — aula 03/12)*
-- [04 — Fluxos de conversação e intents](docs/04-fluxos.md) *(em andamento — aula 04/12)*
+- [03 — Persona conversacional](docs/03-persona.md)
+- [04 — Fluxos de conversação e intents](docs/04-fluxos.md)
 
 ## Cronograma de entregas
 - **Desafio 01 (07/12):** Planejamento — blueprint inicial, persona, intents, fluxograma e repositório GitHub.

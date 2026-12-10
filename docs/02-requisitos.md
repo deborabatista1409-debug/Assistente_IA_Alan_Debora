@@ -11,7 +11,7 @@ Pessoas que gostam de jogar no dia a dia perdem muito tempo pesquisando se um jo
 | :--- | :--- |
 | **Quem usa?** | Jogadores casuais e estudantes que usam PCs, notebooks básicos ou aparelhos do dia a dia |
 | **Qual o contexto?** | Em casa ou no tempo livre, antes de baixar, instalar ou comprar um jogo/emulador |
-| **Em que canal?** | Chat web / navegador (ou WhatsApp, conforme plataforma escolhida na Semana 2) |
+| **Em que canal?** | Chat web / navegador (plataforma única definida para o projeto) |
 | **Familiaridade com tecnologia?** | Baixa a média (muitos não sabem identificar CPU, GPU ou ler tabelas de requisitos) |
 | **Que linguagem entende?** | Simples, direta e em português, traduzindo termos técnicos (RAM, GPU, FPS) |
 

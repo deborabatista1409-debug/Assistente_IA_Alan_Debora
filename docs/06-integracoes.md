@@ -1,21 +1,21 @@
 # Integrações do assistente
 
-> **Projeto:** Merlin Stead · **Dupla:** Alan e Debora · **Plataforma:** Botpress · **Canal único:** Chat web
+> **Projeto:** Merlin Stead · **Dupla:** Alan e Debora · **Plataforma:** Flowise + Ollama (Execução Local) · **Canal único:** Chat web
 
 ## Integrações previstas
 
 | # | O que o assistente precisa | Sistema envolvido | Tipo (API ou Webhook) | Método |
 | :--- | :--- | :--- | :--- | :--- |
-| **1** | Buscar requisitos mínimos/recomendados, gênero e link do trailer do jogo ou emulador | Base de requisitos (dados simulados → Google Planilhas / API de jogos) | **API** (assistente consulta) | `GET` |
-| **2** | Interpretar perguntas livres e gerar explicações sobre gargalos e alternativas leves | Modelo de linguagem (LLM via Botpress) | **API** (assistente consulta) | `POST` |
+| **1** | Buscar requisitos mínimos/recomendados, gênero e link do trailer do jogo ou emulador | Base de requisitos (documentos RAG / dados simulados → Google Planilhas / API de jogos) | **API / RAG** (assistente consulta) | `GET` |
+| **2** | Interpretar perguntas livres e gerar explicações sobre gargalos e alternativas leves | Modelo de linguagem local (**Ollama** conectado ao **Flowise**) | **API local** (assistente consulta) | `POST` |
 | **3** | Encaminhar atendimento humano com resumo da conversa e hardware já informado | Sistema de suporte / atendimento (testado inicialmente com `webhook.site`) | **Webhook / API** (envio de evento) | `POST` |
 
 ---
 
 ## Primeira integração a implementar
-- **Escolha:** **Integração 1 — Consulta de requisitos de jogos e emuladores (API `GET`)**.
+- **Escolha:** **Integração 1 — Consulta de requisitos de jogos e emuladores (Base local / API `GET`)**.
 - **Estratégia incremental (começar pequeno):**
-  1. **Passo 1 (simulação):** começar com respostas simuladas em JSON/tabela dentro do próprio Botpress para validar os 3 fluxos principais no **Chat web**.
+  1. **Passo 1 (simulação):** começar com respostas simuladas em JSON/tabela ou documento RAG carregado no próprio **Flowise** para validar os 3 fluxos principais no **Chat web**.
   2. **Passo 2 (fonte externa simples):** conectar a uma planilha (Google Planilhas) ou endpoint JSON de teste para consultar os jogos sem alterar o fluxo manualmente.
   3. **Passo 3 (evolução futura):** se houver tempo hábil, conectar a uma API externa de catálogo de jogos.
 
@@ -71,7 +71,7 @@
 
 ## Plano B quando falhar
 
-Toda chamada externa no Botpress possui tratamento de erro para nunca travar o usuário no Chat web nem inventar requisitos:
+Toda chamada externa no **Flowise** possui tratamento de erro para nunca travar o usuário no Chat web nem inventar requisitos:
 
 | Problema / Status HTTP | Significado | Plano B no Merlin Stead |
 | :--- | :--- | :--- |
@@ -86,18 +86,18 @@ Toda chamada externa no Botpress possui tratamento de erro para nunca travar o u
 ---
 
 ## Segurança e privacidade
-- **Proteção de chaves de API:** nenhuma chave, token ou segredo é salvo no código ou no repositório do GitHub. Credenciais ficam armazenadas exclusivamente nas variáveis/segredos da plataforma (Botpress) ou em `.env` ignorado pelo `.gitignore`.
+- **Proteção de chaves de API:** nenhuma chave, token ou segredo é salvo no código ou no repositório do GitHub. Credenciais auxiliares ficam armazenadas exclusivamente nas variáveis/credenciais internas do **Flowise** ou em `.env` ignorado pelo `.gitignore`.
 - **Menor privilégio:** integrações de consulta utilizam permissão apenas de leitura (`GET`).
 - **LGPD (Lei nº 13.709/2018):**
-  - **Minimização de dados:** só trafegam nas integrações o nome do jogo/emulador e especificações técnicas de hardware (CPU, RAM, GPU e armazenamento).
+  - **Minimização de dados:** só trafegam nas integrações o nome do jogo/emulador e especificações técnicas de hardware (CPU, RAM, GPU e armazenamento); além disso, o processamento do LLM com **Ollama** ocorre 100% localmente.
   - **Sem dados sensíveis:** o assistente não solicita nem envia CPF, nome completo, e-mail ou arquivos pessoais.
-  - **Testes seguros:** todas as validações em ferramentas como `webhook.site` e Botpress usam exclusivamente dados fictícios.
+  - **Testes seguros:** todas as validações em ferramentas como `webhook.site` e **Flowise** usam exclusivamente dados fictícios.
 
 ---
 
 ## Status da implementação
-- [x] Planejamento das integrações necessárias (`API` de requisitos, `LLM` via Botpress e `Webhook/API` de handoff).
+- [x] Planejamento das integrações necessárias (`API/RAG` de requisitos, `Ollama` local via `Flowise` e `Webhook/API` de handoff).
 - [x] Definição dos formatos JSON de entrada/saída e dos caminhos de falha (Plano B).
 - [x] Documentação dos cuidados de segurança, chaves e LGPD.
-- [ ] Criação do assistente base no Botpress (canal **Chat web**) com os 3 fluxos principais.
+- [ ] Criação do fluxo base no **Flowise** integrado ao **Ollama** (canal **Chat web**) com os 3 fluxos principais.
 - [ ] Teste prático da primeira chamada simulada e validação do webhook de handoff (`webhook.site`).

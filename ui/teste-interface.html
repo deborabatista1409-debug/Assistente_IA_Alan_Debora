@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#080b14" />
+  <title>Merlin Stead | Compatibilidade de jogos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f4f6f2;
+      --surface: #fff;
+      --ink: #1c2924;
+      --muted: #64736c;
+      --line: #e1e7e1;
+      --green: #245c45;
+      --green-soft: #e9f2ec;
+      --lime: #d3ef76;
+      --orange: #b94f32;
+      --orange-soft: #fff0e9;
+      --radius: 8px;
+      --shadow: 0 16px 42px rgba(31, 51, 41, .07);
+      font-family: "Aptos", "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 0;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image: linear-gradient(rgba(36, 92, 69, .025) 1px, transparent 1px), linear-gradient(90deg, rgba(36, 92, 69, .025) 1px, transparent 1px);
+      .brand-name { font-size: 18px; }
+      .brand-sub { font-size: 9px; }
+      .mode-label { display: none; }
+      .demo-badge { font-size: 9px; padding: 6px 8px; }
+      .layout { width: calc(100% - 20px); padding-top: 10px; }
+      .conversation { min-height: 570px; }
+      .conversation-head { padding: 20px 17px 17px; }
+      h1 { font-size: 28px; }
+      .head-copy { font-size: 13px; }
+      .quick-row { gap: 6px; margin-top: 14px; }
+      .quick-button { min-height: 32px; padding: 6px 8px; font-size: 11px; }
+      .messages { padding: 20px 16px 12px; }
+      .message.user { margin-left: 4%; }
+      .message-content { font-size: 13px; }
+      .spec-summary { gap: 6px; }
+      .spec-summary strong { font-size: 11px; }
+      .composer-wrap { padding: 0 12px 13px; }
+      .composer { gap: 5px; padding-left: 10px; }
+      .composer input { font-size: 12px; }
+      .send-button { padding: 0 10px; font-size: 12px; }
+      .hardware { grid-template-columns: 1fr; padding: 17px 16px 16px; }
+      .panel-heading, .profiles, .help-button, .panel-foot { grid-column: 1; }
+      .field { margin-bottom: 12px; }
+      .panel-foot { margin: 14px -16px -16px; padding: 12px 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+    :root {
+      color-scheme: dark;
+      --paper: #080b14;
+      --surface: #101626;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --line: rgba(148, 163, 184, .16);
+      --green: #22d3ee;
+      --green-soft: rgba(34, 211, 238, .12);
+      --lime: #fde68a;
+      --orange: #f59e0b;
+      --orange-soft: rgba(245, 158, 11, .13);
+      --shadow: 0 20px 50px rgba(0, 0, 0, .35);
+      font-family: "Inter", "Segoe UI", sans-serif;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 12%, rgba(168, 85, 247, .12), transparent 34%),
+        radial-gradient(ellipse at 88% 18%, rgba(34, 211, 238, .1), transparent 34%),
+        radial-gradient(ellipse at 52% 100%, rgba(245, 158, 11, .06), transparent 42%),
+        var(--paper);
+      background-size: auto;
+    }
+
+    .side-art {
+      position: fixed;
+      z-index: 0;
+      top: 0;
+      bottom: 0;
+      width: clamp(150px, 19vw, 320px);
+      pointer-events: none;
+      background-position: center;
+      background-size: cover;
+      opacity: .43;
+    }
+    .side-art-left {
+      left: 0;
+      background-image: url("wizard-left.jpg");
+      -webkit-mask-image: linear-gradient(to right, #000 25%, transparent 100%);
+      mask-image: linear-gradient(to right, #000 25%, transparent 100%);
+    }
+    .side-art-right {
+      right: 0;
+      background-image: url("knight-right.jpg");
+      -webkit-mask-image: linear-gradient(to left, #000 25%, transparent 100%);
+      mask-image: linear-gradient(to left, #000 25%, transparent 100%);
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 2;
+      height: 66px;
+      padding: 0 max(24px, calc((100vw - 1380px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 11, 20, .84);
+      backdrop-filter: blur(14px);
+    }
+    .brand-mark {
+      border: 1px solid rgba(245, 158, 11, .42);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #31105e, #0f2d4a);
+      color: var(--lime);
+      box-shadow: 0 0 18px rgba(168, 85, 247, .25);
+      font-size: 19px;
+    }
+    .brand-name { color: var(--lime); font-family: "Rajdhani", "Segoe UI", sans-serif; font-size: 21px; font-weight: 700; letter-spacing: 0; }
+    .brand-sub { color: var(--green); }
+    .mode-label { color: var(--muted); }
+    .status-dot { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .13); }
+    .demo-badge { border-color: rgba(245, 158, 11, .36); background: rgba(245, 158, 11, .09); color: #fde68a; }
+
+    .layout {
+      position: relative;
+      z-index: 1;
+      width: min(1380px, calc(100% - 40px));
+      min-height: calc(100dvh - 66px);
+      padding: 16px 0;
+      grid-template-columns: 310px minmax(0, 1fr);
+      grid-template-areas: "hardware conversation";
+      gap: 16px;
+      align-items: stretch;
+    }
+    .conversation, .hardware {
+      border-color: rgba(139, 92, 246, .24);
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(16, 22, 38, .98), rgba(11, 15, 28, .98));
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .035);
+    }
+    .conversation {
+      grid-area: conversation;
+      min-height: calc(100dvh - 98px);
+      max-height: calc(100dvh - 98px);
+    }
+    .chat-header {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 11, 20, .28);
+    }
+    .header-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .header-title { color: #f1f5f9; font-family: "Rajdhani", "Segoe UI", sans-serif; font-size: 19px; font-weight: 700; letter-spacing: 0; }
+    .header-meta { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .ai-badge { flex: 0 0 auto; color: #fde68a; font-size: 11px; }
+    .hardware {
+      grid-area: hardware;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      align-self: stretch;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .topbar-right { gap: 13px; }
+    .conversation-head { padding: 22px 26px 15px; border-bottom-color: var(--line); }
+    .eyebrow { color: var(--orange); font-size: 10px; }
+    h1 { margin-top: 7px; color: var(--lime); font-family: "Rajdhani", "Segoe UI", sans-serif; font-size: 30px; font-weight: 700; letter-spacing: 0; }
+    .head-copy { color: #aab6c6; font-size: 13px; }
+    .quick-row { display: none; }
+    .messages { min-height: 0; padding: 23px 26px 15px; }
+    .message { grid-template-columns: 36px minmax(0, 1fr); gap: 11px; margin-bottom: 18px; }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(245, 158, 11, .32);
+      background: linear-gradient(145deg, #25113f, #10293b);
+      color: #fde68a;
+      font-family: inherit;
+      font-size: 17px;
+    }
+    .message.user { grid-template-columns: minmax(0, 1fr) 36px; }
+    .message.user .avatar { border-color: rgba(34, 211, 238, .28); background: rgba(34, 211, 238, .1); color: var(--green); font-size: 16px; }
+    .message.user .message-content { border: 1px solid rgba(34, 211, 238, .18); background: rgba(34, 211, 238, .07); }
+    .message-content { color: #d3dbe6; font-size: 13px; }
+    .message-label { color: var(--green); }
+    .message-content strong { color: #fff; }
+    .result { border-color: rgba(34, 211, 238, .22); border-left-color: var(--green); background: rgba(22, 30, 51, .92); }
+    .result.warning { border-color: rgba(245, 158, 11, .28); border-left-color: var(--orange); background: rgba(36, 30, 28, .82); }
+    .result-title { color: var(--lime); font-family: "Rajdhani", "Segoe UI", sans-serif; font-size: 20px; letter-spacing: 0; }
+    .verdict { background: rgba(16, 185, 129, .14); color: #6ee7b7; }
+    .warning .verdict { background: rgba(245, 158, 11, .15); color: #fcd34d; }
+    .spec-summary { border-color: var(--line); }
+    .spec-summary strong { color: var(--ink); }
+    .composer-wrap { padding: 0 26px 17px; }
+    .composer { border-color: rgba(148, 163, 184, .25); background: #0c1220; }
+    .composer:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(34, 211, 238, .09); }
+    .composer input { color: var(--ink); }
+    .composer input::placeholder { color: #738096; }
+    .send-button { background: linear-gradient(135deg, #5b2ca0, #174c68); color: #fff; }
+    .send-button:hover { background: linear-gradient(135deg, #7138bd, #1d668a); }
+    .privacy-note { color: #8491a4; }
+
+    .panel-heading { padding-bottom: 13px; border-bottom-color: var(--line); }
+    .panel-heading h2 { color: var(--lime); font-family: "Rajdhani", "Segoe UI", sans-serif; font-size: 21px; font-weight: 700; letter-spacing: 0; }
+    .panel-heading p { color: var(--muted); font-size: 11px; }
+    .edit-mark { color: var(--green); font-size: 9px; letter-spacing: .07em; }
+    .profiles { padding: 0; gap: 5px; }
+    .profile {
+      min-height: 34px;
+      border-color: rgba(148, 163, 184, .18);
+      background: #161e33;
+      color: #aab6c6;
+      font-size: 10px;
+    }
+    .profile[aria-pressed="true"] { border-color: var(--green); background: rgba(34, 211, 238, .12); color: #d8fbff; }
+    .field { margin-bottom: 0; }
+    .field-label { color: #cbd5e1; font-size: 11px; }
+    .field-hint { color: #8290a4; }
+    .field input { height: 36px; border-color: rgba(148, 163, 184, .2); background: #0c1220; color: #f1f5f9; font-size: 12px; }
+    .field input:hover { border-color: rgba(34, 211, 238, .48); }
+    .help-button { border-color: rgba(245, 158, 11, .28); background: rgba(245, 158, 11, .08); color: #fcd98a; font-size: 11px; }
+    .help-button:hover { background: rgba(245, 158, 11, .15); }
+    .quick-section { padding-top: 13px; border-top: 1px solid var(--line); }
+    .quick-title { margin: 0 0 9px; color: var(--orange); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .quick-actions { display: grid; gap: 6px; }
+    .quick-action {
+      min-height: 39px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid rgba(148, 163, 184, .15);
+      border-radius: 5px;
+      background: rgba(22, 30, 51, .68);
+      color: #dbe4ee;
+      text-align: left;
+      font-size: 11px;
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease;
+    }
+    .quick-action:hover { border-color: rgba(34, 211, 238, .5); background: rgba(34, 211, 238, .08); }
+    .quick-action span:last-child { color: var(--green); font-size: 9px; white-space: nowrap; }
+    .panel-foot { margin: auto -18px -18px; padding: 12px 18px; border-top-color: var(--line); background: rgba(8, 11, 20, .35); color: #8793a7; font-size: 10px; }
+
+    @media (max-width: 880px) {
+      .topbar { padding: 0 18px; }
+      .layout { width: min(720px, calc(100% - 28px)); min-height: auto; grid-template-columns: 1fr; grid-template-areas: "conversation" "hardware"; gap: 14px; padding: 14px 0 24px; }
+      .conversation { min-height: 650px; max-height: 78dvh; }
+      .chat-header { padding: 12px 17px; }
+      .header-meta { max-width: 390px; line-height: 1.4; }
+      .hardware { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
+      .panel-heading, .profiles, .help-button, .quick-section, .panel-foot { grid-column: 1 / -1; }
+      .panel-foot { margin-top: 2px; }
+      .quick-actions { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 540px) {
+      .topbar { height: 60px; padding: 0 12px; }
+      .brand { gap: 8px; }
+      .brand-mark { width: 34px; height: 34px; flex-basis: 34px; }
+      .brand-name { font-size: 16px; }
+      .brand-sub { font-size: 8px; }
+      .mode-label { display: none; }
+      .demo-badge { padding: 6px 8px; font-size: 8px; }
+      .layout { width: calc(100% - 16px); padding-top: 8px; }
+      .conversation { min-height: 620px; max-height: 78dvh; }
+      .chat-header { align-items: flex-start; padding: 12px; }
+      .header-title { font-size: 14px; }
+      .header-meta { font-size: 9px; }
+      .ai-badge { max-width: 90px; font-size: 9px; text-align: right; }
+      .conversation-head { padding: 17px 16px 13px; }
+      h1 { font-size: 24px; }
+      .head-copy { font-size: 12px; }
+      .messages { padding: 18px 14px 12px; }
+      .message.user { margin-left: 3%; }
+      .message-content { font-size: 12px; }
+      .composer-wrap { padding: 0 10px 12px; }
+      .composer { gap: 5px; padding-left: 9px; }
+      .composer input { font-size: 11px; }
+      .send-button { padding: 0 10px; font-size: 11px; }
+      .hardware { grid-template-columns: 1fr; gap: 12px; padding: 16px; }
+      .panel-heading, .profiles, .help-button, .quick-section, .panel-foot { grid-column: 1; }
+      .quick-actions { grid-template-columns: 1fr; }
+      .panel-foot { margin: 2px -16px -16px; padding: 11px 16px; }
+    }
+
+    .brand-name, .header-title, h1, .panel-heading h2, .result-title {
+      letter-spacing: 0;
+    }
+
+    @media (max-width: 540px) {
+      .topbar { height: 58px; padding: 0 10px; }
+      .brand-mark { width: 36px; height: 36px; flex-basis: 36px; border-radius: 11px; }
+      .brand-mark svg { display: block; width: 25px; height: 25px; }
+      .brand-name { font-size: 19px; }
+      .brand-sub { font-size: 8px; letter-spacing: .02em; }
+      .topbar-right { gap: 0; }
+      .demo-badge { padding: 6px 7px; font-size: 8px; white-space: nowrap; }
+      .layout { width: calc(100% - 14px); gap: 10px; padding: 7px 0 16px; }
+      .conversation { height: max(540px, calc(100dvh - 72px)); min-height: 540px; max-height: none; }
+      .chat-header { min-height: 64px; align-items: center; gap: 7px; padding: 9px 11px; }
+      .header-left { flex: 1 1 0; gap: 8px; }
+      .header-title { font-size: 16px; }
+      .header-meta { max-width: 205px; font-size: 9px; line-height: 1.35; }
+      .ai-badge { max-width: 80px; font-size: 8px; line-height: 1.35; }
+      .conversation-head { padding: 15px 13px 11px; }
+      .eyebrow { font-size: 9px; }
+      h1 { margin: 5px 0 4px; font-size: 25px; }
+      .head-copy { font-size: 11px; line-height: 1.5; }
+      .messages { padding: 14px 11px 9px; }
+      .message { grid-template-columns: 30px minmax(0, 1fr); gap: 8px; margin-bottom: 14px; }
+      .avatar { width: 29px; height: 29px; font-size: 14px; }
+      .message.user { grid-template-columns: minmax(0, 1fr) 30px; margin-left: 2%; }
+      .message.user .avatar { font-size: 14px; }
+      .message-content { font-size: 11px; line-height: 1.55; }
+      .message-label { font-size: 9px; }
+      .composer-wrap { padding: 0 8px 10px; }
+      .composer { min-height: 50px; gap: 5px; padding: 5px 6px 5px 9px; }
+      .composer input { height: 38px; font-size: 10px; }
+      .send-button { min-height: 38px; height: 38px; padding: 0 9px; font-size: 10px; white-space: nowrap; }
+      .privacy-note { margin-top: 7px; font-size: 9px; }
+      .hardware { gap: 11px; padding: 14px; }
+      .panel-heading h2 { font-size: 20px; }
+      .panel-heading p { font-size: 10px; }
+      .profiles { gap: 5px; }
+      .profile { min-height: 42px; padding: 6px 3px; font-size: 9px; }
+      .field-label { font-size: 10px; }
+      .field input { height: 42px; font-size: 12px; }
+      .help-button { min-height: 46px; font-size: 10px; }
+      .quick-action { min-height: 45px; font-size: 10px; }
+      .panel-foot { font-size: 9px; }
+    }
+
+    @media (max-width: 360px) {
+      .brand-name { font-size: 17px; }
+      .brand-sub { font-size: 7px; }
+      .header-meta { max-width: 150px; }
+      .ai-badge { max-width: 66px; font-size: 7px; }
+      .spec-summary { grid-template-columns: 1fr; gap: 7px; }
+      .message.user { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="side-art side-art-left" aria-hidden="true"></div>
+  <div class="side-art side-art-right" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand" aria-label="Merlin Stead">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L7 12h10L12 2z" fill="rgba(168,85,247,0.35)" />
+          <path d="M4 13c3-1.5 13-1.5 16 0" />
+          <rect x="6" y="15.5" width="12" height="5.5" rx="2.5" stroke="#22d3ee" />
+          <path d="M9 18.2h2M10 17.2v2" stroke="#22d3ee" />
+          <circle cx="15" cy="18.2" r="0.7" fill="#fde68a" stroke="none" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Merlin Stead</div>
+        <div class="brand-sub">Grimório de Hardware &amp; Jogos</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="mode-label"><span class="status-dot" aria-hidden="true"></span> Atendimento local</div>
+      <span class="demo-badge">Versão de teste</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="hardware" aria-labelledby="hardware-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="hardware-title">⚔️ Seu Equipamento</h2>
+          <p>Escolha um perfil ou informe suas peças.</p>
+        </div>
+        <span class="edit-mark">EDITÁVEL</span>
+      </div>
+      <div class="profiles" role="group" aria-label="Perfis de exemplo">
+        <button class="profile" type="button" data-profile="basico" aria-pressed="true">PC Básico</button>
+        <button class="profile" type="button" data-profile="intermediario" aria-pressed="false">Intermediário</button>
+        <button class="profile" type="button" data-profile="gamer" aria-pressed="false">PC Gamer</button>
+      </div>
+      <label class="field">
+        <span class="field-label">Processador (CPU)</span>
+        <input id="cpu" value="Intel Core i3-10100" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span class="field-label">Memória RAM (GB)</span>
+        <input id="ram" type="number" min="1" max="512" value="8" inputmode="numeric" />
+      </label>
+      <label class="field">
+        <span class="field-label">Placa de Vídeo (GPU)</span>
+        <input id="gpu" value="Integrada UHD 630" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span class="field-label">Espaço livre (GB)</span>
+        <input id="storage" type="number" min="0" max="100000" step="any" value="120" inputmode="decimal" />
+      </label>
+      <button class="help-button" id="dxdiag" type="button">📜 Não sei minhas specs (Guia dxdiag)</button>
+      <section class="quick-section" aria-labelledby="quick-title">
+        <h3 class="quick-title" id="quick-title">✨ Feitiços Rápidos</h3>
+        <div class="quick-actions">
+          <button class="quick-action" type="button" data-prompt="Stardew Valley roda no meu PC?"><span>Stardew Valley roda?</span><span>TESTAR</span></button>
+          <button class="quick-action" type="button" data-prompt="GTA V roda no meu notebook?"><span>GTA V roda aqui?</span><span>TESTAR</span></button>
+          <button class="quick-action" type="button" data-prompt="Qual emulador de PS2 roda no meu PC?"><span>Emulador de PS2</span><span>EMULADOR</span></button>
+          <button class="quick-action" type="button" data-prompt="Me indica jogos leves parecidos com GTA"><span>Alternativas leves</span><span>PLANO B</span></button>
+        </div>
+      </section>
+      <div class="panel-foot"><strong>Protótipo Local (Chat Web)</strong><br />Flowise + Ollama (integração prevista) · Sem coleta de dados pessoais.</div>
+    </aside>
+
+    <section class="conversation" aria-labelledby="page-title">
+      <header class="chat-header">
+        <div class="header-left">
+          <span class="status-dot" title="Prévia local" aria-label="Prévia local"></span>
+          <div>
+            <div class="header-title">Oráculo Merlin Stead</div>
+            <div class="header-meta">Compatibilidade de Jogos &amp; Emuladores · Canal Único: Chat Web</div>
+          </div>
+        </div>
+        <span class="ai-badge">🪄 Assistente de IA · Local</span>
+      </header>
+      <div class="conversation-head">
+        <div class="eyebrow">Seu próximo jogo, sem surpresa</div>
+        <h1 id="page-title">Vamos descobrir se roda.</h1>
+        <p class="head-copy">Consulte jogos e emuladores com uma explicação simples e um próximo passo útil.</p>
+      </div>
+
+      <div class="messages" id="messages" aria-live="polite" aria-label="Conversa">
+        <article class="message assistant">
+          <div class="avatar" aria-hidden="true">🧙‍♂️</div>
+          <div class="message-content">
+            <span class="message-label">Merlin Stead · Assistente de IA</span>
+            <p>Oi! Eu sou o <strong>Merlin Stead</strong>, seu assistente de IA para compatibilidade de jogos e emuladores.</p>
+            <p>Já carreguei o perfil básico ali no seu <strong>Grimório</strong> à esquerda (você pode editar suas peças ou escolher outro perfil). Me diga qual jogo você quer testar e eu consulto na hora se ele roda liso, no mínimo ou se vale buscar uma opção mais leve!</p>
+            <p class="result-note">Esta versão é uma demonstração visual: as respostas são exemplos locais, ainda sem conexão com Flowise ou Ollama.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="composer-wrap">
+        <form class="composer" id="chat-form">
+          <input id="prompt" name="prompt" type="text" autocomplete="off" placeholder="Pergunte ao oráculo (ex.: Stardew Valley, GTA V, emulador de PS2)..." aria-label="Sua mensagem" />
+          <button class="send-button" type="submit">Lançar ⚡</button>
+        </form>
+        <p class="privacy-note">Demonstração local: esta página não envia as informações para um serviço.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const profiles = {
+      basico: { cpu: 'Intel Core i3-10100', ram: 8, gpu: 'Integrada UHD 630', storage: 120 },
+      intermediario: { cpu: 'AMD Ryzen 5 5500', ram: 16, gpu: 'GTX 1650 4GB', storage: 250 },
+      gamer: { cpu: 'Intel Core i5-12400F', ram: 16, gpu: 'RTX 3060 12GB', storage: 500 }
+    };
+
+    const games = {
+      stardew: { name: 'Stardew Valley', ram: 4, storage: 1, dedicated: false, note: 'RPG de fazenda e simulação. A referência desta demonstração considera um computador básico.' },
+      gta: { name: 'GTA V (versão clássica)', ram: 8, storage: 110, dedicated: true, note: 'A referência usa requisitos da versão clássica. Consulte a página oficial para confirmar a edição e os requisitos atuais.' }
+    };
+
+    const messageBox = document.querySelector('#messages');
+    const promptInput = document.querySelector('#prompt');
+    const escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+
+    function addMessage(role, content, label) {
+      const article = document.createElement('article');
+      article.className = `message ${role}`;
+      const avatar = role === 'assistant' ? '🧙‍♂️' : '🎮';
+      article.innerHTML = `<div class="avatar" aria-hidden="true">${avatar}</div><div class="message-content"><span class="message-label">${label}</span>${content}</div>`;
+      messageBox.append(article);
+      messageBox.scrollTop = messageBox.scrollHeight;
+    }
+
+    function readHardware() {
+      return {
+        cpu: document.querySelector('#cpu').value.trim() || 'Não informado',
+        ram: Number(document.querySelector('#ram').value) || 0,
+        gpu: document.querySelector('#gpu').value.trim() || 'Não informada',
+        storage: Number(document.querySelector('#storage').value) || 0
+      };
+    }
+
+    function assess(game, hardware) {
+      const dedicated = /\b(gtx|rtx|rx\s?\d|arc\s?\w)/i.test(hardware.gpu);
+      const meetsMemory = hardware.ram >= game.ram;
+      const meetsStorage = hardware.storage >= game.storage;
+      const meetsGraphics = !game.dedicated || dedicated;
+      const ready = meetsMemory && meetsStorage && meetsGraphics;
+      const status = ready ? 'Compatível na referência' : 'Pode exigir ajustes';
+      const detail = !meetsStorage
+        ? `O espaço informado (${hardware.storage} GB) é menor que a referência de ${game.storage} GB.`
+        : !meetsMemory
+          ? `A memória informada (${hardware.ram} GB) está abaixo da referência de ${game.ram} GB.`
+          : !meetsGraphics
+            ? 'A referência indica placa de vídeo dedicada; a GPU informada parece integrada.'
+            : 'Os dados informados atendem às referências simplificadas desta demonstração.';
+
+      return { dedicated, ready, status, detail };
+    }
+
+    function resultMarkup(game, hardware, assessment) {
+      const style = assessment.ready ? '' : ' warning';
+      return `<div class="result${style}">
+        <div class="result-head"><strong class="result-title">${game.name}</strong><span class="verdict">${assessment.status}</span></div>
+        <div class="spec-summary">
+          <div><span>CPU</span><strong>${escapeHtml(hardware.cpu)}</strong></div>
+          <div><span>Memória</span><strong>${hardware.ram} GB RAM</strong></div>
+          <div><span>Vídeo</span><strong>${escapeHtml(hardware.gpu)}</strong></div>
+        </div>
+        <p>${assessment.detail}</p>
+        <p>${game.note}</p>
+        <p class="result-note">Resultado aproximado, baseado em exemplos locais. Não substitui os requisitos oficiais nem testa o computador.</p>
+      </div>`;
+    }
+
+    function replyTo(text) {
+      const query = text.toLowerCase();
+      if (query.includes('dxdiag') || query.includes('especifica') || query.includes('configura')) {
+        return '<p>Sem problema. No Windows, pressione <strong>Win + R</strong>, digite <strong>dxdiag</strong> e aperte Enter. Na aba <strong>Sistema</strong>, confira processador e memória. Na aba <strong>Exibir</strong>, confira a placa de vídeo. Depois, preencha os campos ao lado.</p>';
+      }
+
+      if (query.includes('ps2') || query.includes('emulador')) {
+        return '<p>Para emulação de PS2, o resultado depende do jogo e do processador. Nesta demonstração não há dados suficientes para garantir compatibilidade. Como teste inicial, use o PCSX2 em resolução nativa (1x) e confira a documentação oficial do emulador.</p><p>Não envio arquivos de ROM ou BIOS.</p>';
+      }
+
+      if (query.includes('alternativa') || query.includes('jogos leves') || query.includes('leve')) {
+        return '<p>Como opções para pesquisar, você pode testar <strong>Terraria</strong> ou <strong>Stardew Valley</strong>. Os requisitos variam por versão; consulte a página oficial de cada jogo antes de instalar.</p><p>Quer que eu verifique Stardew Valley na referência demonstrativa desta página?</p>';
+      }
+
+      const game = query.includes('stardew') ? games.stardew : query.includes('gta') ? games.gta : null;
+      if (!game) {
+        return '<p>Ainda não tenho esse título nesta base de demonstração. Para evitar inventar requisitos, teste <strong>Stardew Valley</strong> ou <strong>GTA V</strong>, ou confira os requisitos oficiais do jogo.</p>';
+      }
+
+      return resultMarkup(game, readHardware(), assess(game, readHardware()));
+    }
+
+    function submitPrompt(text) {
+      const value = text.trim();
+      if (!value) return;
+      addMessage('user', `<p>${escapeHtml(value)}</p>`, 'Você');
+      addMessage('assistant', replyTo(value), 'Merlin Stead · Resposta de demonstração');
+      promptInput.value = '';
+      promptInput.focus();
+    }
+
+    document.querySelector('#chat-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      submitPrompt(promptInput.value);
+    });
+
+    document.querySelectorAll('[data-prompt]').forEach((button) => {
+      button.addEventListener('click', () => submitPrompt(button.dataset.prompt));
+    });
+
+    document.querySelectorAll('[data-profile]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const profile = profiles[button.dataset.profile];
+        Object.entries(profile).forEach(([key, value]) => {
+          const field = document.querySelector(`#${key}`);
+          if (field) field.value = value;
+        });
+        document.querySelectorAll('[data-profile]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      });
+    });
+
+    document.querySelector('#dxdiag').addEventListener('click', () => {
+      submitPrompt('Como vejo as especificações do meu PC?');
+    });
+  </script>
+  <script src="merlin-demo.js"></script>
+</body>
+</html>

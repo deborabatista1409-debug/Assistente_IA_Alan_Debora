@@ -32,6 +32,17 @@ Entende linguagem natural e contexto para apoiar o usuário na verificação de 
 - **Download ou instalação automática de jogos, ROMs ou emuladores:** fora do escopo por complexidade técnica, segurança e direitos autorais.
 - **Alteração automática de configurações do Windows ou drivers:** o assistente apenas orienta o usuário, mantendo supervisão humana.
 
+## Atualização de estado — prévia atual
+
+A proposta continua válida, mas o projeto hoje possui uma **prévia visual demonstrativa**, não uma integração completa com Electron e API Gemini.
+
+- O Electron pode empacotar a interface web atual como aplicativo Windows.
+- A API Gemini pode gerar explicações em linguagem natural.
+- A compatibilidade técnica deve continuar sendo calculada por regras locais usando requisitos confirmados.
+- O RAG, a API de requisitos e o atendimento humano ainda não estão conectados.
+
+Assim, os critérios de sucesso desta documentação devem ser considerados metas do projeto completo, não resultados já validados pela prévia atual.
+
 ## Critérios de sucesso
 - O usuário consegue informar (ou enviar) as especificações do seu dispositivo e receber uma resposta de compatibilidade em menos de 1 minuto.
 - As respostas distinguem claramente **requisitos mínimos** vs. **recomendados**.

@@ -37,6 +37,42 @@
   const messages = document.querySelector('#messages');
   const legacyLayout = Boolean(document.querySelector('#promptInput'));
   let fallbackCount = 0;
+  let geminiHistory = [];
+
+  async function readSelectedImage() {
+    const file = document.querySelector('#imageInput')?.files?.[0];
+    if (!file) return null;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return null;
+
+    const sourceUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
+      reader.readAsDataURL(file);
+    });
+
+    const image = await new Promise((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error('Não foi possível processar a imagem.'));
+      element.src = sourceUrl;
+    });
+
+    const scale = Math.min(1, 1024 / Math.max(image.naturalWidth, 1));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    const jpegUrl = canvas.toDataURL('image/jpeg', 0.8);
+    const comma = jpegUrl.indexOf(',');
+    return {
+      mimeType: 'image/jpeg',
+      data: comma >= 0 ? jpegUrl.slice(comma + 1) : '',
+      previewUrl: jpegUrl
+    };
+  }
 
   const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -74,18 +110,21 @@
     });
   }
 
-  function appendMessage(role, html, label) {
+  function appendMessage(role, html, label, imageUrl) {
+    const imageHtml = imageUrl
+      ? `<img class="sent-image" src="${imageUrl}" alt="Imagem enviada pelo usuário" style="display:block;max-width:min(320px,100%);max-height:240px;border-radius:10px;margin:8px 0;object-fit:contain;" />`
+      : '';
     if (legacyLayout) {
       const row = document.createElement('div');
       const merlin = role === 'assistant';
       row.className = `msg-row ${merlin ? 'merlin' : 'user'}`;
-      row.innerHTML = `<div class="avatar ${merlin ? 'merlin' : 'user'}">${merlin ? '🧙‍♂️' : '🎮'}</div><div class="bubble">${html}</div>`;
+      row.innerHTML = `<div class="avatar ${merlin ? 'merlin' : 'user'}">${merlin ? '🧙‍♂️' : '🎮'}</div><div class="bubble">${imageHtml}${html}</div>`;
       messages.append(row);
     } else {
-      const article = document.createElement('article');
+      const article = document.createElement('div');
       const avatar = role === 'assistant' ? '🧙‍♂️' : '🎮';
       article.className = `message ${role === 'assistant' ? 'assistant' : 'user'}`;
-      article.innerHTML = `<div class="avatar" aria-hidden="true">${avatar}</div><div class="message-content"><span class="message-label">${label}</span>${html}</div>`;
+      article.innerHTML = `<div class="avatar" aria-hidden="true">${avatar}</div><div class="message-content"><span class="message-label">${label || ''}</span>${imageHtml}${html}</div>`;
       messages.append(article);
     }
     messages.scrollTop = messages.scrollHeight;
@@ -174,7 +213,7 @@
   function fallbackReply() {
     fallbackCount += 1;
     if (fallbackCount === 1) {
-      return '<p>Desculpa, não encontrei esse jogo na base demonstrativa. Pode confirmar o nome completo ou escolher Stardew Valley ou GTA V? Não vou inventar requisitos.</p>';
+      return '<p>Desculpa, não encontrei esse jogo na base local verificável. Posso procurar uma explicação geral, mas não vou inventar requisitos. Confirme o nome completo ou escolha Stardew Valley ou GTA V.</p>';
     }
     if (fallbackCount === 2) {
       return '<p>Não consegui identificar o pedido. Escolha uma opção: <strong>1.</strong> Verificar jogo · <strong>2.</strong> Encontrar specs · <strong>3.</strong> Emuladores · <strong>4.</strong> Falar com alguém.</p>';
@@ -183,64 +222,81 @@
     return humanHandoff();
   }
 
-  function buildReply(text) {
+  function isLocalIntentHandled(text) {
     const query = text.toLowerCase().trim();
-    const hardware = readHardware();
 
-    if (/\b(instala(r|[çc][aã]o)|alterar|mudar|configurar automaticamente|driver)\b/i.test(query)) {
-      fallbackCount = 0;
-      return '<p>Não instalo jogos, emuladores ou drivers, nem altero configurações do computador. Posso orientar você a verificar compatibilidade ou sugerir opções mais leves.</p>';
-    }
-    if (/(rom|bios|crack).*(baix|download|link)|(?:baix|download|link).*(rom|bios|crack)|pirataria/i.test(query)) {
-      fallbackCount = 0;
-      return '<p>Não posso fornecer ROMs, BIOS ou jogos piratas, nem instalar jogos no computador. Posso ajudar a verificar compatibilidade ou indicar alternativas legais.</p>';
-    }
-    if (/falar com (um )?(humano|atendente|algu[eé]m)|falar com algu[eé]m|atendimento humano/i.test(query)) {
-      fallbackCount = 0;
-      return humanHandoff();
-    }
-    if (/^(oi|ol[aá]|bom dia|boa tarde|boa noite)\b/i.test(query)) {
-      fallbackCount = 0;
-      return '<p>Oi! Eu sou o <strong>Merlin Stead</strong>, seu assistente de IA para compatibilidade de jogos e emuladores. Qual jogo você quer testar?</p>';
-    }
-    if (/\b(valeu|obrigado|obrigada|tchau|até a pr[oó]xima)\b/i.test(query)) {
-      fallbackCount = 0;
-      return '<p>Foi ótimo ajudar! Se quiser testar outro jogo ou ajustar alguma configuração, é só chamar. Bom jogo e até a próxima!</p>';
-    }
-    if (/dxdiag|n[aã]o sei|especifica|configura[cç][oõ]es do (meu )?(pc|computador)|minhas specs|pe[cç]as do meu pc/i.test(query)) {
-      fallbackCount = 0;
-      return hardwareHelp();
-    }
-    if (/emulador|ps[1-3]|playstation|console retr[oô]/i.test(query)) {
-      fallbackCount = 0;
-      return emulatorHelp();
-    }
-    if (/alternativa|jogos leves|mais leve|parecido com/i.test(query)) {
-      fallbackCount = 0;
-      return alternativeHelp();
-    }
+    if (/\b(instala(r|[çc][aã]o)|alterar|mudar|configurar automaticamente|driver)\b/i.test(query)) return true;
+    if (/(rom|bios|crack).*(baix|download|link)|(?:baix|download|link).*(rom|bios|crack)|pirataria/i.test(query)) return true;
+    if (/falar com (um )?(humano|atendente|algu[eé]m)|atendimento humano/i.test(query)) return true;
+    if (/^(oi|ol[aá]|bom dia|boa tarde|boa noite)\b/i.test(query)) return true;
+    if (/\b(valeu|obrigado|obrigada|tchau|até a pr[oó]xima)\b/i.test(query)) return true;
+    if (/dxdiag|n[aã]o sei|especifica|configura[cç][oõ]es do (meu )?(pc|computador)|minhas specs|pe[cç]as do meu pc/i.test(query)) return true;
+    if (/emulador|ps[1-3]|playstation|console retr[oô]/i.test(query)) return true;
+    if (/alternativa|jogos leves|mais leve|parecido com/i.test(query)) return true;
 
-    const game = games.find((item) => item.matches.some((match) => query.includes(match)));
-    if (game) {
-      fallbackCount = 0;
-      if (!hardware.cpu || hardware.ram === null || !hardware.gpu || hardware.storage === null) {
-        return '<p>Para comparar, informe CPU, RAM, GPU e espaço livre nos campos do Grimório. Se precisar, use o guia dxdiag.</p>';
-      }
-      return gameReply(game, hardware);
-    }
-
-    return fallbackReply();
+    return games.some((game) => game.matches.some((match) => query.includes(match)));
   }
 
-  function send(text) {
+  function setComposerBusy(busy) {
+    const prompt = document.querySelector('#promptInput, #prompt');
+    const imageInput = document.querySelector('#imageInput');
+    const sendButton = document.querySelector('.send-btn, .send-button');
+
+    if (prompt) prompt.disabled = busy;
+    if (imageInput) imageInput.disabled = busy;
+    if (sendButton) {
+      sendButton.disabled = busy;
+      sendButton.textContent = busy ? 'Consultando...' : (sendButton.classList.contains('send-btn') ? 'Lançar ⚡' : 'Lançar ⚡');
+    }
+  }
+
+  async function send(text) {
     const value = String(text || '').trim();
-    if (!value) return;
-    appendMessage('user', `<p>${escapeHtml(value)}</p>`, 'Você');
-    appendMessage('assistant', buildReply(value), 'Merlin Stead · Resposta demonstrativa');
+    const selectedImage = await readSelectedImage();
+    if (!value && !selectedImage) return;
+
+    setComposerBusy(true);
+    appendMessage('user', `<p>${escapeHtml(value || 'Analise esta imagem.')}</p>`, 'Você', selectedImage?.previewUrl);
+
+    if (!selectedImage && isLocalIntentHandled(value)) {
+      appendMessage('assistant', buildReply(value), 'Merlin Stead · Resposta demonstrativa');
+      setComposerBusy(false);
+    } else if (window.merlinApi?.askGemini) {
+      appendMessage('assistant', '<p>Um instante, estou consultando a IA…</p>', 'Merlin Stead · Consultando');
+      const isFirstAgentRequest = geminiHistory.length === 0;
+      const result = await window.merlinApi.askGemini({
+        message: value || 'Analise esta imagem.',
+        hardware: readHardware(),
+        image: selectedImage,
+        history: geminiHistory,
+        isFirstAgentRequest
+      });
+
+      const messagesNode = document.querySelector('#messages');
+      if (messagesNode?.lastElementChild) {
+        messagesNode.lastElementChild.remove();
+      }
+
+      if (result?.ok) {
+        appendMessage('assistant', `<p>${escapeHtml(result.text).replace(/\n/g, '<br>')}</p>`, 'Merlin Stead · Gemini');
+        geminiHistory.push({ role: 'user', text: value });
+        geminiHistory.push({ role: 'assistant', text: result.text });
+        geminiHistory = geminiHistory.slice(-10);
+      } else {
+        appendMessage('assistant', `<p>${escapeHtml(result?.text || 'Não consegui consultar a IA neste momento.')}</p><p>Você pode reformular a pergunta ou escolher um dos exemplos: Stardew Valley, GTA V ou emulador de PS2.</p>`, 'Merlin Stead · Plano B');
+      }
+    } else {
+      appendMessage('assistant', buildReply(value), 'Merlin Stead · Resposta demonstrativa');
+    }
+
+    setComposerBusy(false);
+
     if (input) {
       input.value = '';
       input.focus();
     }
+    const imageInput = document.querySelector('#imageInput');
+    if (imageInput) imageInput.value = '';
   }
 
   window.setPreset = setPreset;

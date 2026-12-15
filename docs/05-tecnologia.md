@@ -56,3 +56,20 @@ A escolha pela **Opção B — Flowise + Ollama (Execução Local)** com **abord
 | **Privacidade / LGPD** | Usuário enviar dados pessoais sem querer no chat. | Solicitar apenas specs técnicas (CPU, RAM, GPU) e usar dados fictícios durante os testes. |
 | **Disponibilidade local** | Flowise ou Ollama não estarem iniciados na hora da apresentação. | Ter roteiro simples de inicialização (`ollama serve` e `npx flowise start`) e testar antes da demonstração. |
 | **Perguntas fora do escopo** | Pedidos de pirataria, ROMs ou alteração automática do Windows. | Resposta padrão de recusa educada com redirecionamento para alternativas seguras ou **handoff** para humano. |
+
+---
+
+## Arquitetura implementada versus arquitetura planejada
+
+| Camada | Planejamento | Situação atual |
+| :--- | :--- | :--- |
+| Interface de chat | Chat web | Implementada como HTML/CSS/JavaScript estático |
+| Regras de conversa | Fluxos locais | Implementadas parcialmente em `ui/merlin-demo.js` |
+| Modelo de linguagem | Ollama via Flowise | Não conectado na prévia atual |
+| RAG/base de conhecimento | Documentos estruturados | Não conectado; existem dois registros simulados no JavaScript |
+| API de jogos | GET de catálogo/requisitos | Não implementada |
+| Handoff | Webhook POST | Não implementado |
+
+A demonstração local é válida para apresentar persona, fluxo visual e os principais tipos de resposta. Para a entrega da IA conversacional completa, é necessário registrar qual destas integrações foi concluída e substituir os dados simulados por uma fonte verificável.
+
+> **Documento histórico:** a arquitetura anterior estudava Flowise + Ollama. A decisão atual registrada na Aula 06 é **Electron + API Gemini**; consulte `06-tecnologia.md`.

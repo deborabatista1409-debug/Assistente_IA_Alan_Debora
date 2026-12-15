@@ -1,0 +1,19 @@
+{
+  "name": "merlin-stead",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Assistente desktop de compatibilidade de jogos",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --disable-gpu",
+    "check-env": "node scripts/check-env.js",
+    "test-webhook": "node scripts/test-webhook.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7"
+  }
+}

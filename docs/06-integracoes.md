@@ -1,6 +1,8 @@
 # Integrações do assistente
 
 > **Projeto:** Merlin Stead · **Dupla:** Alan e Debora · **Plataforma:** Flowise + Ollama (Execução Local) · **Canal único:** Chat web
+>
+> **Documento histórico:** a arquitetura anterior estudava Flowise + Ollama. A versão atual utiliza **Electron + API Gemini** e está registrada em `07-integracoes.md`.
 
 ## Integrações previstas
 
@@ -101,3 +103,17 @@ Toda chamada externa no **Flowise** possui tratamento de erro para nunca travar 
 - [x] Documentação dos cuidados de segurança, chaves e LGPD.
 - [ ] Criação do fluxo base no **Flowise** integrado ao **Ollama** (canal **Chat web**) com os 3 fluxos principais.
 - [ ] Teste prático da primeira chamada simulada e validação do webhook de handoff (`webhook.site`).
+
+---
+
+## Situação atual consolidada
+
+A documentação técnica das integrações permanece válida como **desenho arquitetural**.
+
+- `GET` para requisitos: não implementado no navegador; os dados são objetos locais em `ui/merlin-demo.js`.
+- `POST` para Ollama: não implementado; não há chamada externa no protótipo atual.
+- `POST` de handoff: não implementado; a prévia informa que não enviou dados.
+- RAG: planejado no Flowise, mas não configurado neste repositório.
+- Segurança: a demonstração não solicita dados pessoais e não envia informações a serviços externos.
+
+Para uma próxima entrega funcional, a dupla deve registrar: URL da integração, método, exemplo real de entrada/saída, status HTTP recebido, tratamento de erros e evidências (captura ou log) da chamada.

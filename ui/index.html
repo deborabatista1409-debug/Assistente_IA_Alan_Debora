@@ -572,12 +572,24 @@
             <span>Alternativas leves</span>
             <span class="spell-tag">Plano B</span>
           </button>
+          <button class="spell-btn" onclick="askQuick('Minecraft roda no meu PC?')">
+            <span>Minecraft roda aqui?</span>
+            <span class="spell-tag">PC</span>
+          </button>
+          <button class="spell-btn" onclick="askQuick('PCSX2 roda no meu PC?')">
+            <span>PCSX2 funciona?</span>
+            <span class="spell-tag">Emulador</span>
+          </button>
+          <button class="spell-btn" onclick="escalarSuporte()">
+            <span>Escalar para Suporte Técnico</span>
+            <span class="spell-tag">Handoff</span>
+          </button>
         </div>
       </div>
 
       <div class="sidebar-footer">
         <strong>Protótipo Local (Chat Web)</strong><br />
-        Flowise + Ollama (integração prevista) · Sem coleta de dados pessoais (LGPD).
+        Electron + Gemini · Sem coleta de dados pessoais (LGPD).
       </div>
     </aside>
 
@@ -598,14 +610,15 @@
         <div class="msg-row merlin">
           <div class="avatar merlin" title="Merlin Stead">🧙‍♂️</div>
           <div class="bubble">
-            Oi! Eu sou o <strong>Merlin Stead</strong>, seu assistente de IA para compatibilidade de jogos e emuladores.<br /><br />
-            Já carreguei o perfil básico ali no seu <strong>Grimório</strong> à esquerda (você pode editar suas peças ou escolher outro perfil). Me diga qual jogo você quer testar e eu consulto na hora se ele roda liso, no mínimo ou se vale buscar uma opção mais leve!
+            Olá! Eu sou o <strong>Merlin Stead</strong>. Vou te ajudar com a compatibilidade de jogos no seu PC.<br /><br />
+            Já carreguei o perfil básico ali no seu <strong>Grimório</strong> à esquerda (você pode editar suas peças ou escolher outro perfil). Me diga qual jogo você quer testar!
           </div>
         </div>
       </section>
 
       <form class="composer" onsubmit="handleSubmit(event)">
-        <input id="promptInput" type="text" placeholder="Pergunte ao oráculo (ex.: Stardew Valley, GTA V, emulador de PS2)..." autocomplete="off" />
+        <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Enviar imagem" title="Enviar imagem" style="max-width:96px;" />
+        <input id="promptInput" type="text" placeholder="Pergunte ao oráculo (ex.: Stardew Valley, GTA V, emulador de PS2) ou envie uma imagem..." autocomplete="off" />
         <button class="send-btn" type="submit">Lançar ⚡</button>
       </form>
     </main>
@@ -713,7 +726,7 @@
         Quer que eu verifique os requisitos de algum deles?`;
       }
 
-      return `Recebi sua pergunta sobre <strong>"${text}"</strong>! Nesta prévia visual local, você pode testar exemplos como <em>Stardew Valley</em>, <em>GTA V</em>, <em>Emulador de PS2</em> ou clicar nos <strong>Feitiços Rápidos</strong> à esquerda. Quando conectarmos ao <strong>Flowise + Ollama</strong>, responderei sobre qualquer jogo!`;
+      return `Vou consultar os dados disponíveis para responder sobre <strong>${text}</strong>. Se a informação não estiver confirmada, eu explicarei a limitação e não inventarei requisitos.`;
     }
 
     function askQuick(text) {
@@ -728,6 +741,29 @@
       if (!val) return;
       input.value = '';
       askQuick(val);
+    }
+
+    async function escalarSuporte() {
+      if (!window.merlinApi?.enviarHandoff) {
+        appendMessage('merlin', '<p>O suporte técnico não está disponível nesta prévia fora do Electron.</p>');
+        return;
+      }
+
+      const hardware = getSpecs();
+      const result = await window.merlinApi.enviarHandoff({
+        jogo_consultado: 'Não informado — sessão Merlin Stead',
+        hardware: {
+          cpu: hardware.cpu,
+          ram: hardware.ram,
+          gpu: hardware.gpu,
+          storage: hardware.disk
+        },
+        diagnostico: 'Solicitação manual de escalamento técnico pela interface'
+      });
+
+      appendMessage('merlin', result.ok
+        ? `<p>Chamado técnico enviado ao suporte. Status HTTP ${result.status}.</p>`
+        : `<p>Não foi possível enviar o chamado. ${result.text}</p>`);
     }
   </script>
   <script src="merlin-demo.js"></script>

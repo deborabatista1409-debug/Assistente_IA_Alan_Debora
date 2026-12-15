@@ -141,3 +141,20 @@ flowchart TD
     I -- Sim --> B
     I -- Não --> Z2(["Despedida e fim"])
 ```
+
+---
+
+## Estado dos fluxos na prévia
+
+| Fluxo | Estado atual |
+| :--- | :--- |
+| Boas-vindas e coleta de hardware | Implementado na interface de demonstração |
+| Verificação de Stardew Valley e GTA V | Implementado com dados locais simulados |
+| Orientação `dxdiag` | Implementado |
+| Ajustes gráficos e alternativas leves | Implementado parcialmente com texto de orientação |
+| Emuladores PS1/PSP/PS2 | Implementado como orientação geral |
+| Fallback em níveis | Implementado localmente no script de demonstração |
+| Handoff para humano | **Planejado, mas não conectado**; a interface não envia dados |
+| API/RAG de requisitos | **Planejado, mas não conectado** |
+
+Na demonstração atual, o fallback conhecido deve ser usado para jogos fora da base. O usuário deve receber uma mensagem de reformulação ou menu, nunca uma exigência fictícia de dados não disponíveis.

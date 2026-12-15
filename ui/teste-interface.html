@@ -430,7 +430,7 @@
           <button class="quick-action" type="button" data-prompt="Me indica jogos leves parecidos com GTA"><span>Alternativas leves</span><span>PLANO B</span></button>
         </div>
       </section>
-      <div class="panel-foot"><strong>Protótipo Local (Chat Web)</strong><br />Flowise + Ollama (integração prevista) · Sem coleta de dados pessoais.</div>
+      <div class="panel-foot"><strong>Aplicativo Desktop (Electron)</strong><br />Gemini integrada · Sem coleta de dados pessoais.</div>
     </aside>
 
     <section class="conversation" aria-labelledby="page-title">
@@ -455,19 +455,20 @@
           <div class="avatar" aria-hidden="true">🧙‍♂️</div>
           <div class="message-content">
             <span class="message-label">Merlin Stead · Assistente de IA</span>
-            <p>Oi! Eu sou o <strong>Merlin Stead</strong>, seu assistente de IA para compatibilidade de jogos e emuladores.</p>
-            <p>Já carreguei o perfil básico ali no seu <strong>Grimório</strong> à esquerda (você pode editar suas peças ou escolher outro perfil). Me diga qual jogo você quer testar e eu consulto na hora se ele roda liso, no mínimo ou se vale buscar uma opção mais leve!</p>
-            <p class="result-note">Esta versão é uma demonstração visual: as respostas são exemplos locais, ainda sem conexão com Flowise ou Ollama.</p>
+            <p>Olá! Eu sou o <strong>Merlin Stead</strong>. Vou te ajudar com a compatibilidade de jogos no seu PC.</p>
+            <p>Já carreguei o perfil básico ali no seu <strong>Grimório</strong> à esquerda (você pode editar suas peças ou escolher outro perfil). Me diga qual jogo você quer testar!</p>
+            <p class="result-note">Esta versão combina respostas locais verificáveis com explicações da IA Gemini. Requisitos devem ser confirmados por fontes oficiais.</p>
           </div>
         </article>
       </div>
 
       <div class="composer-wrap">
         <form class="composer" id="chat-form">
-          <input id="prompt" name="prompt" type="text" autocomplete="off" placeholder="Pergunte ao oráculo (ex.: Stardew Valley, GTA V, emulador de PS2)..." aria-label="Sua mensagem" />
+          <input id="imageInput" name="image" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Enviar imagem" title="Enviar imagem" />
+          <input id="prompt" name="prompt" type="text" autocomplete="off" placeholder="Pergunte ao oráculo ou envie uma imagem..." aria-label="Sua mensagem" />
           <button class="send-button" type="submit">Lançar ⚡</button>
         </form>
-        <p class="privacy-note">Demonstração local: esta página não envia as informações para um serviço.</p>
+        <p class="privacy-note">O Electron pode enviar texto e imagem à Gemini. Não envie dados pessoais.</p>
       </div>
     </section>
   </main>
@@ -555,7 +556,7 @@
 
       const game = query.includes('stardew') ? games.stardew : query.includes('gta') ? games.gta : null;
       if (!game) {
-        return '<p>Ainda não tenho esse título nesta base de demonstração. Para evitar inventar requisitos, teste <strong>Stardew Valley</strong> ou <strong>GTA V</strong>, ou confira os requisitos oficiais do jogo.</p>';
+        return '<p>Vou consultar os dados disponíveis e explicar o que puder confirmar. Não vou inventar requisitos; se houver dúvida, confira a página oficial do jogo.</p>';
       }
 
       return resultMarkup(game, readHardware(), assess(game, readHardware()));

@@ -95,3 +95,20 @@ O Merlin informa e orienta; decisões de compra e alterações no dispositivo co
 | **Resolução** | Pelo menos **80%** das consultas de teste retornam veredito coerente (*Roda / Mínimo / Não roda*) sem intervenção humana | Testes conversacionais com 10+ jogos variados (Semana 2) |
 | **Rapidez e fluidez** | Consulta concluída em até **4 trocas de mensagem** e resposta em até **10 segundos** | Cronômetro e contagem de turnos durante os testes |
 | **Satisfação e clareza** | Nota média **≥ 4 de 5** em clareza da explicação por usuários testadores | Formulário rápido (escala 1 a 5) aplicado na validação |
+
+---
+
+## Matriz de rastreabilidade atual
+
+| Requisito | Planejado | Estado na prévia atual | Evidência |
+| :--- | :---: | :--- | :--- |
+| RF01 — Receber especificações | Sim | Implementado parcialmente | Campos CPU, RAM, GPU e armazenamento/perfil básico em `ui/index.html` |
+| RF02 — Comparar requisitos | Sim | Implementado com base simulada | `ui/merlin-demo.js` contém dados de Stardew Valley e GTA V |
+| RF03 — Ajustes e alternativas | Sim | Implementado parcialmente | Respostas de ajustes e opções leves estão na interface |
+| RF04 — Orientar emuladores | Sim | Implementado com orientação geral | Explica PS1, PSP e PS2 sem links piratas |
+| RF05 — Prévia informativa | Sim | Implementado parcialmente | Gênero, resumo e trailer do Stardew Valley disponíveis na demonstração |
+| RF06 — Fallback seguro | Sim | Implementado na demonstração | O nome desconhecido gera reformulação e não inventa requisitos |
+| RNF05 — LGPD | Sim | Implementado no escopo da interface | Solicita somente dados técnicos; não persiste dados pessoais |
+| RNF06 — Legalidade | Sim | Implementado | Recusa links de ROMs, BIOS, cracks e pirataria |
+
+Os critérios quantitativos de sucesso (percentual de acerto, tempo de resposta e satisfação) ainda precisam ser medidos por um roteiro formal de testes.

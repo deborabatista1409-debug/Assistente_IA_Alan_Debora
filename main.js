@@ -2,6 +2,7 @@ const path = require('path');
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
 require('dotenv').config();
 const fs = require('fs');
+const { findRequirement } = require('./requirements');
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
@@ -14,35 +15,6 @@ try {
   requirementsDatabase = JSON.parse(fs.readFileSync(REQUIREMENTS_PATH, 'utf8'));
 } catch (error) {
   console.error('Não foi possível carregar data/requisitos-jogos.json:', error.message);
-}
-
-function findVerifiedRequirements(message) {
-  const normalized = String(message).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const aliases = {
-    'gta v': 'Grand Theft Auto V',
-    'gtav': 'Grand Theft Auto V',
-    'minecraft': 'Minecraft',
-    'pcsx2': 'PCSX2',
-    'ps2': 'PCSX2',
-    'dolphin': 'Dolphin',
-    'yuzu': 'Yuzu',
-    'retroarch': 'RetroArch',
-    'valorant': 'Valorant',
-    'stardew': 'Stardew Valley',
-    'cyberpunk': 'Cyberpunk 2077',
-    'red dead': 'Red Dead Redemption 2'
-  };
-
-  for (const [alias, canonical] of Object.entries(aliases)) {
-    if (normalized.includes(alias)) {
-      return requirementsDatabase.find((item) => item.nome.toLowerCase() === canonical.toLowerCase());
-    }
-  }
-
-  return requirementsDatabase.find((item) => {
-    const name = item.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    return normalized.includes(name);
-  });
 }
 
 async function enviarHandoff(dadosTecnicos) {
@@ -213,12 +185,11 @@ isFirstAgentRequest: ${isFirstAgentRequest ? 'true' : 'false'}.`;
 
   const marketIntent = /\b(preç[oa]|valor|quanto custa|comprar|compra|steam|epic|kabum|pichau|terabyte|r\$)\b/i.test(message);
 
-  const verifiedRequirement = findVerifiedRequirements(message);
-  const verifiedContext = verifiedRequirement
-    ? `\nFONTE LOCAL VERIFICADA (prioridade máxima):\n${JSON.stringify(verifiedRequirement)}\nUse estes dados antes de estimar outro valor; não contradiga os campos fornecidos.`
-    : '\nNenhum jogo/emulador desta mensagem foi encontrado na base local; declare estimativa e peça confirmação da fonte oficial.';
-
-  const systemInstructionWithSource = `${systemInstruction}${verifiedContext}`;
+  const databaseEntry = findRequirement(message, requirementsDatabase);
+  const databaseContext = databaseEntry
+    ? `\nREGISTRO DA BASE LOCAL (a fonte e a data de verificação ainda não estão cadastradas):\n${JSON.stringify(databaseEntry)}\nTrate os valores como referência não verificada; não os apresente como requisitos oficiais nem invente fontes.`
+    : '\nNenhum jogo/emulador desta mensagem foi encontrado na base local; declare quando uma informação for estimativa e peça confirmação em fonte oficial.';
+  const systemInstructionWithSource = `${systemInstruction}${databaseContext}`;
 
   async function callGemini(withSearch, fallbackWithoutSearch = false) {
     const fallbackInstruction = fallbackWithoutSearch

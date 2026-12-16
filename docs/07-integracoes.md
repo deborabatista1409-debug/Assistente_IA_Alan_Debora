@@ -1,92 +1,73 @@
 # Integrações do assistente
 
-> Projeto: Merlin Stead · Plataforma planejada: Electron + API Gemini · Canal: aplicativo desktop
-
 ## Integrações previstas
 
-| # | Necessidade | Sistema | Tipo | Método |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | Consultar requisitos mínimos/recomendados | Base RAG, JSON, planilha ou API de jogos | API/RAG | GET |
-| 2 | Interpretar perguntas livres e gerar respostas didáticas | API Gemini chamada pelo backend seguro do Electron | API externa | POST |
-| 3 | Encaminhar chamado humano | Sistema de atendimento | Webhook/API | POST |
+| Sistema | Objetivo | Método / caminho | Situação |
+| :--- | :--- | :--- | :--- |
+| API Google Gemini | Responder perguntas abertas e analisar imagens enviadas | HTTPS POST do processo principal Electron | Código implementado; uso depende de chave, internet e cota |
+| Base local `data/requisitos-jogos.json` | Incluir dados de um título reconhecido no contexto Gemini | Leitura local de JSON, sem GET externo | Implementada; 15 registros sem fonte/data de verificação |
+| Webhook de suporte | Enviar dados técnicos para uma URL configurada | HTTPS POST pelo processo principal | Handler e script de teste implementados; botão de handoff da interface ainda não o aciona |
 
 ## Primeira integração a implementar
 
-A primeira integração recomendada é uma base local simulada de requisitos.
+A chamada Gemini já está implementada no processo principal do Electron, então a próxima etapa para torná-la utilizável é configurar uma chave válida no `.env` e testar a conversa completa pela interface. Para elevar a confiabilidade da compatibilidade, a prioridade seguinte é conferir as fontes da base local e implementar comparação real de hardware; hoje há respostas locais demonstrativas apenas para dois jogos.
 
-1. Manter dois ou três jogos verificáveis em JSON ou arquivo RAG.
-2. Montar o backend seguro no processo principal do Electron.
-3. Chamar a API Gemini somente após validar a intenção e preparar o contexto permitido.
-4. Substituir a base simulada por planilha ou API real, se houver tempo.
+## Dados enviados e recebidos
 
-### Status real
+### Gemini
 
-- Dados locais da demonstração estão implementados em `ui/merlin-demo.js`.
-- Não existe empacotamento Electron neste protótipo atual.
-- Não existe requisição HTTP real para a API Gemini.
-- Não existe requisição real de `GET` para uma API ou RAG neste protótipo.
-- O webhook de handoff não está conectado; nenhum dado é enviado.
+O renderer envia ao processo principal a mensagem, histórico recente, campos de hardware e, se anexada, imagem. O processo principal monta o pedido Gemini com instruções do Merlin, sistema operacional informado, contexto da conversa e eventual registro JSON reconhecido. Logo, o texto e a imagem podem ser transmitidos ao serviço do Google. Não inclua dados pessoais.
 
-## Dados enviados à API Gemini
-
-A chave não vai no código do renderer. O frontend envia ao processo principal:
+Exemplo simplificado do conteúdo do aplicativo:
 
 ```json
 {
-  "jogo": "Stardew Valley",
+  "message": "Esse jogo roda no meu PC?",
   "hardware": {
-    "cpu": "Intel Core i3-10100",
-    "ram_gb": 8,
-    "gpu": "Integrada",
-    "armazenamento_gb": 120
+    "cpu": "modelo informado pelo usuário",
+    "ram": 8,
+    "gpu": "modelo informado pelo usuário",
+    "os": "Windows"
   },
-  "contexto_requisitos": {
-    "minimos": "2 GHz, 2 GB RAM, 256 MB GPU",
-    "recomendados": "2 GHz+, 4 GB RAM, GPU integrada ou dedicada básica"
-  },
-  "veredito_regras": "Roda tranquilo",
-  "pergunta": "Explique o resultado de forma simples"
+  "history": [],
+  "image": null
 }
 ```
 
-O backend deve criar um prompt com persona, limites, dados confirmados e instrução para não inventar requisitos. A Gemini deve retornar texto; o veredito principal continua calculado pelas regras locais.
+O retorno do processo IPC contém `ok` e `text`. Falhas conhecidas retornam mensagens explicativas em vez de afirmar sucesso.
 
-## Segurança e privacidade
+### Webhook de suporte
 
-- Nunca colocar a chave da API Gemini no HTML, no JavaScript do renderer ou no GitHub.
-- Guardar a chave em variável de ambiente ou arquivo `.env` fora do repositório.
-- Executar chamadas Gemini pelo processo principal do Electron ou por servidor intermediário.
-- Configurar `contextIsolation: true` e não habilitar `nodeIntegration` no renderer.
-- Informar ao usuário que o texto pode ser processado por serviço externo.
-- Não enviar nome completo, CPF, e-mail, localização, arquivos pessoais ou dados desnecessários.
-- Usar dados fictícios nos testes.
-- Respeitar limites, política de uso e privacidade do provedor Gemini.
+O handler `handoff:send` envia, quando chamado, `evento`, `canal`, `timestamp` e os campos de hardware/jogo/diagnóstico para `HANDOFF_WEBHOOK_URL`. O código não encaminha histórico de conversa. A interface atualmente mostra uma mensagem local de que o encaminhamento não está conectado; o handler não é acionado pelo botão atual. `scripts/test-webhook.js` envia um payload fictício e externo somente se executado com URL configurada.
 
 ## Plano B quando falhar
 
-| Problema | Plano B |
+| Falha | Comportamento implementado |
 | :--- | :--- |
-| Timeout | Aguardar até o limite definido e informar que está consultando |
-| 400/401/403 | Validar payload ou chave sem revelar o segredo ao usuário |
-| 404 | Não inventar requisitos; pedir título completo ou encerrar com resultado local |
-| 429 | Reduzir chamadas, usar cache e informar limite temporário |
-| 500 | Tentar uma vez e usar o fallback seguro |
-| Internet indisponível | Usar dados locais demonstrativos já confirmados ou informar indisponibilidade |
-| Webhook falso | Validar assinatura/segredo antes de processar |
+| Chave Gemini ausente | A interface recebe aviso de integração não configurada. |
+| Timeout/rede | Retorna mensagem para verificar conexão e tentar novamente. |
+| HTTP 429 | Informa limite temporário; consultas de compatibilidade tentam novamente com espera de 2 e 4 segundos. Busca de mercado tenta fallback sem Google Search, exceto quando a cota está esgotada. |
+| HTTP 503 | Informa indisponibilidade temporária. Consultas com busca repetem a chamada com espera limitada; demais chamadas não têm retry geral para 503. |
+| HTTP 403 ou erro não tratado | Resposta genérica sem expor detalhes técnicos; busca de mercado pode tentar sem Search. |
+| Título não reconhecido na base JSON | O prompt informa que não há registro local e pede para não inventar fonte; a resposta generativa ainda precisa ser conferida. |
+| Webhook sem URL, erro HTTP ou timeout | O handler devolve falha e mensagem; não há garantia de atendimento humano. A interface atual não chama esse handler. |
+
+## Segurança e privacidade
+
+- Manter `GEMINI_API_KEY` e `HANDOFF_WEBHOOK_URL` apenas no `.env` local, ignorado pelo Git; não publicar nem enviar a chave por chat.
+- A chave é lida pelo processo principal, não pelo renderer.
+- `contextIsolation` está habilitado e `nodeIntegration` desabilitado. O preload expõe apenas funções IPC específicas.
+- Mensagem, histórico, dados técnicos e imagem anexada são enviados ao Gemini quando essa integração é usada. Informar isso ao usuário e não enviar dados pessoais.
+- O webhook inclui somente os dados técnicos definidos no payload e só deve ser testado com endpoint sob controle da dupla e dados fictícios.
+- O projeto não registra fonte, data ou licença dos requisitos atuais; validar a base antes de apresentá-la como factual.
 
 ## Status da implementação
 
-- [x] Planejamento das integrações.
-- [x] Formatos JSON documentados.
-- [x] Planos de falha definidos.
-- [ ] Empacotamento Electron.
-- [ ] Integração segura com API Gemini.
-- [ ] Primeira chamada real de API ou RAG.
-- [ ] Teste de webhook de handoff.
-- [x] Estrutura segura da chamada Gemini no processo principal do Electron.
-- [x] `.env.example` e proteção do `.env` no `.gitignore`.
-- [ ] Configuração da chave Gemini nova.
-
-## Pesquisa web e mercado
-
-A Gemini pode usar Google Search grounding para consultar preços e requisitos atuais. Respostas de mercado devem separar novos, usados e digitais, indicar lojas/plataformas e alertar sobre variação. O projeto não usa scraping de varejistas nem garante estoque.
+- [x] Integração Gemini no processo principal via IPC.
+- [x] Contexto opcional da base JSON local no prompt Gemini.
+- [x] Tratamentos de erro e retry limitados para alguns status.
+- [x] Handler POST de webhook e script de teste.
+- [ ] Configurar chave Gemini válida no `.env` e validar conversa completa nesta instalação.
+- [ ] Validar fontes e datas de verificação dos 15 registros JSON.
+- [ ] Conectar o botão de handoff da interface ao handler.
+- [ ] Configurar endpoint de teste sob controle da dupla e executar o POST de handoff.

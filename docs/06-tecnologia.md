@@ -1,69 +1,50 @@
 # Tecnologia do assistente
 
-> Projeto: Merlin Stead · Dupla: Alan e Debora · Canal: Chat web
-
 ## Abordagem escolhida
 
-**Abordagem híbrida:** regras para coleta de dados, veredito, menus e fallback; IA generativa com limites e RAG para linguagem natural e explicações, conforme recomendado pela Aula 06.
-
-### Como funciona
-
-- Regras controlam a coleta de CPU, RAM, GPU e armazenamento.
-- O fluxo de compatibilidade usa requisitos mínimos e recomendados.
-- O LLM interpreta dúvidas abertas e gera explicações didáticas.
-- O RAG deve limitar respostas aos documentos confiáveis da base de jogos e emuladores.
-- Falhas fora da base são encaminhadas ao fallback, não resolvidas por suposição.
+Abordagem híbrida: regras locais atendem algumas intenções conhecidas e calculam um resultado demonstrativo para Stardew Valley e GTA V; a API generativa Gemini responde a outras perguntas. A IA não é uma fonte confiável por si só e não deve determinar compatibilidade sem dados verificáveis.
 
 ## Plataforma e modelo
 
-| Camada | Decisão definida | Estado atual |
-| :--- | :--- | :--- |
-| Plataforma desktop | Electron | Planejada; interface web atual ainda não está empacotada como aplicativo |
-| Modelo de linguagem | API Gemini | Planejada; não conectada ao protótipo atual |
-| Backend seguro | Processo principal do Electron ou servidor local simples | Deve guardar a chave e chamar a API Gemini |
-| Base de dados | RAG ou JSON/planilha de requisitos | Protótipo usa dados locais simulados para dois jogos |
-| Canal | Aplicativo desktop baseado em HTML/CSS/JavaScript | Interface web existente pode ser reutilizada pelo Electron |
+| Camada | Escolha e estado real |
+| :--- | :--- |
+| Plataforma | Aplicativo desktop Windows usando Electron; `main.js`, `preload.js` e `ui/index.html` estão implementados. |
+| Interface | HTML, CSS e JavaScript; há respostas locais demonstrativas e chamadas Gemini pelo canal IPC. |
+| Modelo | Google Gemini API, configurável por `GEMINI_MODEL`; o padrão no código é `gemini-3.5-flash-lite`. Requer chave em `.env`. |
+| Base contextual | `data/requisitos-jogos.json` contém 15 registros e pode ser anexada ao contexto Gemini quando o nome é reconhecido. Não há fontes nem datas de conferência nos registros. |
+| Integração | O processo principal do Electron envia requisições HTTPS à API Gemini. A chamada real depende de chave válida, rede, disponibilidade e cotas do provedor. |
 
-A opção adotada passa a ser **Electron + API Gemini**, pois permite reutilizar a interface web já criada, distribuir o projeto como aplicativo de desktop e usar um modelo generativo por API sem configurar Ollama em cada máquina.
+O código integra Electron e Gemini, mas a execução completa da API neste ambiente não foi confirmada: não há chave configurada. Alguns fluxos da interface são locais e demonstrativos; a base JSON não é usada como referência oficial ou benchmark factual.
 
 ## Comparação das opções
 
-| Critério | Opção A — Electron + Gemini | Opção B — Flowise + Ollama |
-| :--- | :--- | :--- |
-| Utilidade | Interface desktop, integração direta com Gemini e acesso fácil aos recursos locais | Fluxos visuais e RAG local, mas exige Node.js, Ollama e modelo instalado |
-| Custo | Depende das cotas e preços da API Gemini | Sem cobrança por uso de modelo local; exige hardware compatível |
-| Riscos | Internet necessária, limites de uso e dados enviados à nuvem | Resposta pode ficar lenta em computadores simples |
-| Privacidade | Dados técnicos podem ser enviados ao provedor; exigir minimização e confirmar política | Dados podem permanecer locais |
-| Implantação | `npm`, Electron, chave em backend seguro e empacotamento | Flowise e Ollama precisam ficar ativos localmente |
+| Critério | Electron + Gemini (selecionada) | Flowise + Ollama (alternativa estudada) | Regras locais |
+| :--- | :--- | :--- | :--- |
+| Utilidade | Interface desktop já criada; linguagem natural e visão dependem da API | Fluxos visuais e modelo local, com instalação/configuração adicional | Respostas previsíveis para intents e jogos cadastrados |
+| Custo | Depende da cota e dos preços do provedor | Sem cobrança por chamada do modelo local; exige recursos do computador | Sem custo de API |
+| Privacidade | Texto, hardware e, se enviado, imagem podem ser transmitidos ao Google | Pode manter processamento local, conforme configuração | Processamento local |
+| Riscos | Internet, cota, disponibilidade, alucinação e exposição de conteúdo enviado | Desempenho, manutenção e compatibilidade de hardware | Cobertura limitada e dados que podem ficar desatualizados |
+| Situação | API chamada pelo processo principal; credencial ainda precisa ser configurada | Não implementada | Ativa na prévia para fluxos limitados |
 
 ## Justificativa
 
-Electron é adequado como canal desktop: ele abre uma aplicação própria no Windows e pode usar as telas HTML/CSS/JavaScript já desenvolvidas. A API Gemini pode interpretar mensagens abertas e gerar respostas, mas não deve decidir sozinha a compatibilidade técnica.
+Electron reaproveita a interface web e oferece um aplicativo desktop. Gemini foi escolhida para interpretar perguntas abertas sem instalar um modelo em cada computador. Regras locais são preferíveis para comportamentos simples e previsíveis, mas a demonstração de compatibilidade atual cobre somente dois jogos e não compara CPU por benchmark.
 
-A decisão técnica segura é usar uma arquitetura híbrida:
-
-1. Regras locais validam hardware, requisitos e vereditos.
-2. A API Gemini recebe apenas os dados necessários e usa a persona aprovada.
-3. Dados verificados de jogos devem vir de RAG, JSON ou planilha, nunca da memória da IA sem confirmação.
-4. A chave Gemini fica no processo principal do Electron, em variável de ambiente ou em servidor intermediário — nunca no HTML ou JavaScript carregado pelo renderer.
-
-A interface atual não deve ser apresentada como integrada ao Gemini. Ela é uma prévia funcional de UI e regras de demonstração.
+As respostas não devem chamar de “oficiais” os requisitos da base JSON: seus 15 registros não têm fonte ou data de verificação. Antes de usar essa base para decisões, validar cada versão do jogo em fonte primária, registrar URL e data e corrigir as entradas divergentes.
 
 ## Canais previstos
 
-- **Canal principal:** aplicativo desktop Windows criado com Electron e interface web.
-- **Interface adicional:** o mesmo HTML pode ser aberto no navegador durante o desenvolvimento.
-- **Canais fora do escopo:** WhatsApp e Telegram não serão usados nesta versão.
+- Principal: aplicativo desktop Windows com interface de chat.
+- Desenvolvimento/inspeção: arquivos HTML locais.
+- Fora do escopo atual: WhatsApp, Telegram e serviço web publicado.
 
 ## Riscos e como reduzir
 
 | Risco | Redução |
 | :--- | :--- |
-| Alucinação da Gemini | RAG, dados verificáveis, instruções rígidas e veredito calculado por regras |
-| Resposta lenta ou serviço fora | Indicador de consulta, timeout, retry limitado e resposta local por plano B |
-| Vazamento da chave Gemini | Chave somente no processo principal/servidor intermediário; `.env` no `.gitignore`; nunca no renderer |
-| Dados pessoais enviados à nuvem | Minimização: enviar jogo, dúvida e hardware técnico necessário; não coletar CPF, nome ou arquivos |
-| Dependência da internet | Informar indisponibilidade e manter exemplos locais/fallback |
-| Custo e cotas da API | Modelo econômico, prompt curto, cache de consultas e limite de chamadas |
-| Informações desatualizadas | Mostrar fonte, data e versão dos requisitos |
-| Segurança no Electron | Desativar `nodeIntegration` no renderer, configurar `contextIsolation` e controlar navegações externas |
+| Requisitos inventados ou desatualizados | Confirmar cada registro em fonte primária, guardar URL/data/versão e diferenciar estimativa de fato confirmado. |
+| Alucinação da Gemini | Enviar contexto identificado como não verificado; não delegar à IA o veredito determinístico sem dados comparáveis. |
+| Chave exposta | Manter segredo apenas em `.env` local ignorado pelo Git e no processo principal; nunca no renderer. Revogar chaves que já tenham sido compartilhadas. |
+| Dados do usuário enviados ao provedor | Avisar sobre processamento externo, minimizar os dados e não enviar dados pessoais desnecessários. |
+| Indisponibilidade, latência ou cota | Exibir falha claramente e oferecer apenas respostas locais conhecidas; não transformar falha em resultado de compatibilidade. |
+| Segurança do Electron | Manter `contextIsolation: true`, `nodeIntegration: false`, preload restrito e navegação externa controlada. |

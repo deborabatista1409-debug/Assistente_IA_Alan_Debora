@@ -248,7 +248,7 @@
   function fallbackReply() {
     fallbackCount += 1;
     if (fallbackCount === 1) {
-      return '<p>Desculpa, não encontrei esse jogo na base local verificável. Posso procurar uma explicação geral, mas não vou inventar requisitos. Confirme o nome completo ou escolha Stardew Valley ou GTA V.</p>';
+      return '<p>Desculpa, não encontrei esse jogo na base local da demonstração. Posso procurar uma explicação geral, mas não vou inventar requisitos. Confirme o nome completo ou escolha Stardew Valley ou GTA V.</p>';
     }
     if (fallbackCount === 2) {
       return '<p>Não consegui identificar o pedido. Escolha uma opção: <strong>1.</strong> Verificar jogo · <strong>2.</strong> Encontrar specs · <strong>3.</strong> Emuladores · <strong>4.</strong> Falar com alguém.</p>';

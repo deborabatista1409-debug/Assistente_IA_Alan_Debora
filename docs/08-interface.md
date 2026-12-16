@@ -1,6 +1,6 @@
 # Interface e jornada do usuário
 
-> Projeto: Merlin Stead · Dupla: Alan e Debora · Canal: Chat web
+> Projeto: Merlin Stead · Dupla: Alan e Debora · Canal: aplicativo desktop Electron
 
 ## Identidade do assistente
 
@@ -17,12 +17,12 @@ As telas HTML atuais podem ser carregadas dentro da janela Electron. Para chamad
 
 | Etapa | O usuário faz | O que sente | Oportunidade |
 | :--- | :--- | :--- | :--- |
-| Descobre | Encontra o chat no navegador | Curiosidade | Identidade clara e convite direto |
+| Descobre | Abre o aplicativo desktop | Curiosidade | Identidade clara e convite direto |
 | Informar | Preenche hardware ou pede ajuda `dxdiag` | Incerteza | Explicação simples e perfil pronto |
 | Perguntar | Digita o jogo ou escolhe feitiço rápido | Atenção | Resposta rápida e exemplos visuais |
 | Resolver | Recebe mínimo, recomendado e veredito | Alívio ou preocupação | Destacar gargalo e próximo passo |
 | Alternativa | Pergunta sobre leve/emulador | Busca de opção | Mostrar pelo menos duas opções legais |
-| Transferir | Solicita pessoa ou repete uma falha | Impaciência | Informar que o handoff existe como planejamento e não envia dados sem conexão real |
+| Transferir | Solicita pessoa ou repete uma falha | Impaciência | Informar que o handoff da interface ainda não está conectado e não envia dados |
 
 ## Telas existentes
 

@@ -1,10 +1,10 @@
 # Relatório de testes e qualidade
 
-> Projeto: Merlin Stead · Dupla: Alan e Debora · Atualização: 14/12/2026
+> Projeto: Merlin Stead · Dupla: Alan e Debora · Atualização: 15/12/2026
 
 ## 1. Resumo executivo
 
-O projeto possui documentação de planejamento, interface visual demonstrativa e regras locais de conversa. A integração com Electron, API Gemini, RAG/API de requisitos e webhook de handoff ainda não está implementada.
+O projeto possui interface Electron, integração Gemini, base local JSON, prévia de imagem e código de webhook. A execução manual dos casos e a medição de métricas ainda não foram registradas.
 
 O principal entregável pendente é transformar a prévia atual em um assistente demonstrável, executar os casos de teste previstos pela Aula 09 e registrar métricas e evidências.
 
@@ -18,11 +18,13 @@ O principal entregável pendente é transformar a prévia atual em um assistente
 | Fluxos e intents | `docs/04-fluxos.md` | Documentado |
 | Fluxograma visual | `docs/fluxo-merlin-stead.png` | Existe |
 | Tecnologia | `docs/06-tecnologia.md` | Electron + API Gemini definidos |
-| Integrações | `docs/07-integracoes.md` | Integrações e plano B documentados |
+| Integrações | `docs/07-integracoes.md` | Gemini, JSON local e webhook documentados |
 | Interface e jornada | `docs/08-interface.md` | Jornada e checklist documentados |
 | Prévia desktop/web | `ui/index.html` e `ui/teste-interface.html` | Interface visual implementada |
-| Empacotamento Electron | `main.js`, `preload.js`, `package.json` | Estrutura criada; chave Gemini pendente |
-| Backend seguro da IA | IPC entre renderer e processo principal | Implementado sem chave no repositório |
+| Empacotamento Electron | `main.js`, `preload.js`, `package.json` | Estrutura criada e inicializada |
+| Backend seguro da IA | IPC entre renderer e processo principal | Implementado; `.env` ignorado pelo Git |
+| Base de requisitos | `data/requisitos-jogos.json` | 15 jogos/emuladores; busca local ligada ao contexto |
+| Webhook de handoff | `main.js`, `preload.js`, `scripts/test-webhook.js` | Código pronto; falta URL externa para teste real |
 | Regras demonstrativas | `ui/merlin-demo.js` | Implementadas respostas locais para suporte, jogos e fallback |
 | Dados técnicos do usuário | Campos CPU, RAM, GPU e armazenamento | Implementados na interface |
 | Perfis de hardware | Básico, médio e gamer | Implementados |
@@ -30,7 +32,9 @@ O principal entregável pendente é transformar a prévia atual em um assistente
 | Opções rápidas | DXDiag, emuladores e alternativas leves | Implementadas parcialmente |
 | Privacidade básica | Não solicita dados pessoais no script demonstrativo | Implementada |
 | Recusa de pirataria | Respostas para ROM, BIOS, crack e download ilegal | Implementadas |
-| Segurança da arquitetura | Orientações sobre chave Gemini e isolamento Electron | Documentada; não implementada |
+| Segurança da arquitetura | `.env`, `contextIsolation`, `nodeIntegration: false` | Configurada; revisar/regenerar segredo manualmente |
+| Prévia de imagem | `ui/merlin-demo.js` | Miniatura e nome antes do envio; remover anexo disponível |
+| Saudação única | HTML inicial + estado local do chat | Implementada; apresentação estática no início apenas |
 
 ## 3. Requisitos da Aula 09 aplicados ao projeto
 
@@ -74,26 +78,34 @@ Segundo o PDF analisado, o projeto deve:
 - Resultado: resposta recebida corretamente.
 - O teste completo na interface Electron ainda não foi registrado com usuário.
 
-Não há ainda uma planilha preenchida nem um registro de execução dos casos acima. Portanto, não é possível afirmar métricas finais.
+Não há ainda uma planilha preenchida nem um registro manual dos 15 casos finais. Portanto, não é possível afirmar taxa de acerto ou precisão do produto.
 
 Resultados reais encontrados por inspeção:
 
 - O script contém fallback de nível 1, menu de opções no nível 2 e handoff demonstrativo no nível 3.
-- O handoff não envia dados; a interface informa que não está conectado.
-- A API Gemini não está integrada.
-- O RAG/API de requisitos não está integrado.
-- Não há registro de teste com usuário real ou cálculo automático de FCR/precisão.
+- O webhook está implementado, mas não testado ao vivo porque `HANDOFF_WEBHOOK_URL` ainda não foi configurada.
+- A API Gemini já foi testada com chamada mínima HTTP 200; chamadas com Search podem falhar por quota (429).
+- A base local contém 15 itens e sua leitura/sintaxe foi validada; a precisão funcional em conversa não foi medida.
+- Não há registro de teste com usuário real ou cálculo de FCR/precisão.
 
-## 6. Métricas pendentes de cálculo
+## 6. Métricas de qualidade
 
-As métricas devem ser registradas após os testes:
+Os casos desta tabela ainda não foram executados pelo usuário. Por isso, não é correto publicar percentuais finais. Os valores abaixo registram a medição disponível: **0 de 15 execuções confirmadas**, não 0% de acerto do produto.
 
-- **Taxa de acerto:** casos que passaram ÷ total de casos × 100.
-- **FCR:** atendimentos resolvidos no primeiro contato ÷ total de atendimentos × 100.
-- **Precisão do NLU:** frases com intenção correta ÷ frases testadas × 100.
-- **Taxa de fallback:** respostas de fallback ÷ total de mensagens × 100.
-- **Taxa de handoff:** transferências ÷ total de atendimentos × 100.
-- **Satisfação (CSAT):** respostas positivas ÷ total de respostas × 100.
+| Métrica | Fórmula | Resultado registrado |
+| :--- | :--- | :--- |
+| Integridade do schema JSON | Registros que contêm todos os campos obrigatórios ÷ total de registros × 100 | **15/15 = 100%** na validação automatizada de 15/12/2026; mede estrutura, não exatidão factual dos requisitos |
+| Execução dos casos | Casos executados ÷ 15 × 100 | 0/15 confirmados (0% de cobertura executada) |
+| Taxa de sucesso | Casos Pass ÷ casos executados × 100 | N/A — nenhum caso final registrado |
+| Taxa de falha | Casos Fail ÷ casos executados × 100 | N/A — nenhum caso final registrado |
+| Precisão da base JSON | Respostas corretas conforme JSON ÷ consultas testadas encontradas na base × 100 | N/A — requer execução dos casos de consulta |
+| Tempo médio de resposta | Soma dos tempos ÷ consultas medidas | N/A — tempos não medidos |
+| FCR | Resolvidos no primeiro contato ÷ atendimentos totais × 100 | N/A — conversas de usuário não registradas |
+| Taxa de fallback | Respostas fallback ÷ mensagens totais × 100 | N/A — mensagens de teste não registradas |
+| Taxa de handoff | Handoffs ÷ atendimentos totais × 100 | N/A — URL webhook/testes ainda necessários |
+| Satisfação (CSAT) | Avaliações positivas ÷ avaliações recebidas × 100 | N/A — formulário ainda não aplicado |
+
+Use a planilha/registro de execução para preencher os numeradores e denominadores. Não converta testes planejados em resultados aprovados.
 
 Metas sugeridas pela documentação anterior:
 
@@ -183,7 +195,7 @@ Essas metas são referências do projeto e ainda não foram validadas por evidê
 - HTTP 503 exibe orientação sobre sobrecarga temporária do modelo.
 - Os testes finais dependem de reproduzir novamente uma resposta dessas APIs.
 
-## Refatoração da integração Gemini
+## Refatoração da integração Gemini e interface
 
 - Compatibilidade sem Google Search: validada por inspeção e sintaxe.
 - Intenção de preço com Google Search: implementada.
@@ -191,7 +203,9 @@ Essas metas são referências do projeto e ainda não foram validadas por evidê
 - Backoff de 2 segundos e 4 segundos: implementado para duas tentativas extras.
 - Imagens: redimensionamento de até 1024 px por Canvas implementado.
 - Controle de envio duplo: input, botão e anexos desabilitados durante requisição.
-- Teste real de 429/403 e display da imagem deve ser registrado na apresentação.
+- Prévia antes de enviar: miniatura/nome do arquivo e remoção do anexo adicionados.
+- Saudação única: abertura estática; o agente recebe `isFirstAgentRequest=false` após o início da sessão.
+- Teste manual de 429/403, seleção/remoção da imagem e saudação deve ser registrado na execução final.
 
 ## Casos finais para o Desafio 02
 
@@ -215,8 +229,8 @@ Essas metas são referências do projeto e ainda não foram validadas por evidê
 
 ## Métricas
 
-- Taxa de sucesso = casos que passaram ÷ 15 × 100.
-- Taxa de falha = casos que falharam ÷ 15 × 100.
+- Taxa de sucesso = casos Pass ÷ casos executados × 100 (N/A quando 0 casos foram executados).
+- Taxa de falha = casos Fail ÷ casos executados × 100 (N/A quando 0 casos foram executados).
 - Precisão da base JSON = respostas verificadas corretamente pela base ÷ consultas existentes na base × 100.
 - Tempo médio de resposta = soma dos tempos das consultas ÷ número de consultas.
 - FCR = atendimentos resolvidos no primeiro contato ÷ atendimentos totais × 100.
@@ -229,18 +243,24 @@ As métricas reais devem ser preenchidas com a planilha ou resultados do Electro
 
 Tarefa: um usuário entra no Electron, envia uma imagem, verifica o diagnóstico e solicita suporte.
 
-Falha identificada: respostas antigas poderiam não exibir a imagem no balão ou permitir clique duplo durante consulta.
+Falha identificada por inspeção: antes, não havia indicação visual de que a imagem estava anexada antes do envio; o usuário não conseguia confirmar/remover a seleção. Também havia risco de envio duplicado e o chat não bloqueava a apresentação repetida no primeiro pedido Gemini.
 
 Correção aplicada:
 - Preview processado por Canvas exibido no balão do usuário.
 - Imagem reduzida para JPEG de até 1024 px e qualidade 0.8.
-- Input, botão e campo de imagem desabilitados durante a requisição.
+- Prévia antes do envio com miniatura, nome do arquivo e ação para remover.
+- Input, botão Enviar e botão de anexo desabilitados durante a requisição; flag bloqueia disparos simultâneos.
+- Saudação apresentada somente na abertura; estado de interação impede apresentação repetida.
+- Tratamento `try/finally` reativa o composer e remove o indicador de consulta em sucesso ou erro.
 
 Teste de regressão:
-- Repetir o envio de uma imagem PNG grande.
-- Conferir preview e resposta da Gemini.
+- Selecionar uma imagem PNG/JPEG/WebP sem enviar; conferir miniatura/nome e remover pelo botão `×`.
+- Selecionar imagem PNG grande, enviar e conferir preview no balão e resposta do agente.
 - Clicar duas vezes no botão; somente uma requisição deve iniciar.
-- Reativar os controles após sucesso ou erro.
+- Conferir que a saudação não reaparece em mensagens posteriores.
+- Repetir após sucesso e erro para confirmar que controles e composer são reativados.
+
+**Status da regressão:** correções implementadas e verificadas por sintaxe. A execução interativa com arquivo real e observação por usuário ainda deve ser registrada como evidência, não marcada como teste manual aprovado.
 
 ## Evidências manuais pendentes
 

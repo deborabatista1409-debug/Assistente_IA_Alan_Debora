@@ -38,6 +38,13 @@
   const legacyLayout = Boolean(document.querySelector('#promptInput'));
   let fallbackCount = 0;
   let geminiHistory = [];
+  let hasStartedInteraction = true;
+  let requestInProgress = false;
+  let selectedPreviewUrl = '';
+  const imageInput = document.querySelector('#imageInput');
+  const attachmentPreview = document.querySelector('#attachmentPreview');
+  const attachmentPreviewImage = document.querySelector('#attachmentPreviewImage');
+  const attachmentPreviewName = document.querySelector('#attachmentPreviewName');
 
   async function readSelectedImage() {
     const file = document.querySelector('#imageInput')?.files?.[0];
@@ -114,20 +121,24 @@
     const imageHtml = imageUrl
       ? `<img class="sent-image" src="${imageUrl}" alt="Imagem enviada pelo usuário" style="display:block;max-width:min(320px,100%);max-height:240px;border-radius:10px;margin:8px 0;object-fit:contain;" />`
       : '';
+    let messageElement;
     if (legacyLayout) {
       const row = document.createElement('div');
       const merlin = role === 'assistant';
       row.className = `msg-row ${merlin ? 'merlin' : 'user'}`;
       row.innerHTML = `<div class="avatar ${merlin ? 'merlin' : 'user'}">${merlin ? '🧙‍♂️' : '🎮'}</div><div class="bubble">${imageHtml}${html}</div>`;
       messages.append(row);
+      messageElement = row;
     } else {
       const article = document.createElement('div');
       const avatar = role === 'assistant' ? '🧙‍♂️' : '🎮';
       article.className = `message ${role === 'assistant' ? 'assistant' : 'user'}`;
       article.innerHTML = `<div class="avatar" aria-hidden="true">${avatar}</div><div class="message-content"><span class="message-label">${label || ''}</span>${imageHtml}${html}</div>`;
       messages.append(article);
+      messageElement = article;
     }
     messages.scrollTop = messages.scrollHeight;
+    return messageElement;
   }
 
   function classifyGpu(gpu) {
@@ -205,6 +216,30 @@
     return '<p>Você pode pesquisar <strong>Terraria</strong> e <strong>Stardew Valley</strong> como opções leves. Isso não garante compatibilidade; confira os requisitos oficiais de cada versão antes de instalar.</p><p>Se quiser, teste Stardew Valley nesta base demonstrativa.</p>';
   }
 
+  function buildReply(text) {
+    const query = String(text || '').toLowerCase().trim();
+
+    if (/(rom|bios|crack).*(baix|download|link)|(?:baix|download|link).*(rom|bios|crack)|pirataria/i.test(query)) {
+      return '<p>Não forneço ROMs, BIOS, cracks ou links piratas. Posso ajudar com compatibilidade e opções legais.</p>';
+    }
+    if (/\b(instala(r|[çc][aã]o)|alterar|mudar|configurar automaticamente|driver)\b/i.test(query)) {
+      return '<p>Não instalo jogos nem altero drivers automaticamente. Posso orientar a configuração e verificar compatibilidade.</p>';
+    }
+    if (/falar com (um )?(humano|atendente|algu[eé]m)|atendimento humano/i.test(query)) return humanHandoff();
+    if (/^(oi|ol[aá]|bom dia|boa tarde|boa noite)\b/i.test(query)) {
+      return '<p>Como posso ajudar com um jogo, emulador ou configuração de hardware?</p>';
+    }
+    if (/\b(valeu|obrigado|obrigada|tchau|at[eé] a pr[oó]xima)\b/i.test(query)) {
+      return '<p>Conversa encerrada. Você pode iniciar outra verificação quando precisar.</p>';
+    }
+    if (/dxdiag|n[aã]o sei|especifica|configura[cç][oõ]es do (meu )?(pc|computador)|minhas specs|pe[cç]as do meu pc/i.test(query)) return hardwareHelp();
+    if (/emulador|ps[1-3]|playstation|console retr[oô]/i.test(query)) return emulatorHelp();
+    if (/alternativa|jogos leves|mais leve|parecido com/i.test(query)) return alternativeHelp();
+
+    const game = games.find((item) => item.matches.some((match) => query.includes(match)));
+    return game ? gameReply(game, readHardware()) : fallbackReply();
+  }
+
   function humanHandoff() {
     const hardware = readHardware();
     return `<p>O encaminhamento para uma pessoa da equipe está previsto, mas ainda não está conectado nesta prévia. <strong>Nenhum dado foi enviado.</strong></p><p>Resumo local: CPU ${escapeHtml(hardware.cpu || 'não informada')}, RAM ${hardware.ram ?? 'não informada'} GB, GPU ${escapeHtml(hardware.gpu || 'não informada')}.</p>`;
@@ -241,9 +276,13 @@
     const prompt = document.querySelector('#promptInput, #prompt');
     const imageInput = document.querySelector('#imageInput');
     const sendButton = document.querySelector('.send-btn, .send-button');
+    const attachButton = document.querySelector('.attach-btn');
+    const removeAttachmentButton = document.querySelector('.attachment-remove');
 
     if (prompt) prompt.disabled = busy;
     if (imageInput) imageInput.disabled = busy;
+    if (attachButton) attachButton.disabled = busy;
+    if (removeAttachmentButton) removeAttachmentButton.disabled = busy;
     if (sendButton) {
       sendButton.disabled = busy;
       sendButton.textContent = busy ? 'Consultando...' : (sendButton.classList.contains('send-btn') ? 'Lançar ⚡' : 'Lançar ⚡');
@@ -251,53 +290,93 @@
   }
 
   async function send(text) {
+    if (requestInProgress) return;
     const value = String(text || '').trim();
-    const selectedImage = await readSelectedImage();
-    if (!value && !selectedImage) return;
-
+    requestInProgress = true;
     setComposerBusy(true);
-    appendMessage('user', `<p>${escapeHtml(value || 'Analise esta imagem.')}</p>`, 'Você', selectedImage?.previewUrl);
+    let pendingMessage = null;
+    let submitted = false;
 
-    if (!selectedImage && isLocalIntentHandled(value)) {
-      appendMessage('assistant', buildReply(value), 'Merlin Stead · Resposta demonstrativa');
-      setComposerBusy(false);
-    } else if (window.merlinApi?.askGemini) {
-      appendMessage('assistant', '<p>Um instante, estou consultando a IA…</p>', 'Merlin Stead · Consultando');
-      const isFirstAgentRequest = geminiHistory.length === 0;
-      const result = await window.merlinApi.askGemini({
-        message: value || 'Analise esta imagem.',
-        hardware: readHardware(),
-        image: selectedImage,
-        history: geminiHistory,
-        isFirstAgentRequest
-      });
+    try {
+      const selectedImage = await readSelectedImage();
+      if (!value && !selectedImage) return;
 
-      const messagesNode = document.querySelector('#messages');
-      if (messagesNode?.lastElementChild) {
-        messagesNode.lastElementChild.remove();
-      }
+      submitted = true;
+      appendMessage('user', `<p>${escapeHtml(value || 'Analise esta imagem.')}</p>`, 'Você', selectedImage?.previewUrl);
 
-      if (result?.ok) {
-        appendMessage('assistant', `<p>${escapeHtml(result.text).replace(/\n/g, '<br>')}</p>`, 'Merlin Stead · Gemini');
-        geminiHistory.push({ role: 'user', text: value });
-        geminiHistory.push({ role: 'assistant', text: result.text });
-        geminiHistory = geminiHistory.slice(-10);
+      if (!selectedImage && isLocalIntentHandled(value)) {
+        appendMessage('assistant', buildReply(value), 'Merlin Stead · Resposta local');
+      } else if (window.merlinApi?.askGemini) {
+        pendingMessage = appendMessage('assistant', '<p>Um instante, estou consultando a IA…</p>', 'Merlin Stead · Consultando');
+        const isFirstAgentRequest = !hasStartedInteraction;
+        hasStartedInteraction = true;
+        const result = await window.merlinApi.askGemini({
+          message: value || 'Analise esta imagem.',
+          hardware: readHardware(),
+          image: selectedImage,
+          history: geminiHistory,
+          isFirstAgentRequest
+        });
+
+        if (pendingMessage?.isConnected) pendingMessage.remove();
+        pendingMessage = null;
+
+        if (result?.ok) {
+          appendMessage('assistant', `<p>${escapeHtml(result.text).replace(/\n/g, '<br>')}</p>`, 'Merlin Stead · Gemini');
+          geminiHistory.push({ role: 'user', text: value || 'Analise esta imagem.' });
+          geminiHistory.push({ role: 'assistant', text: result.text });
+          geminiHistory = geminiHistory.slice(-10);
+        } else {
+          appendMessage('assistant', `<p>${escapeHtml(result?.text || 'Não foi possível consultar a IA agora.')}</p>`, 'Merlin Stead · Plano B');
+        }
       } else {
-        appendMessage('assistant', `<p>${escapeHtml(result?.text || 'Não consegui consultar a IA neste momento.')}</p><p>Você pode reformular a pergunta ou escolher um dos exemplos: Stardew Valley, GTA V ou emulador de PS2.</p>`, 'Merlin Stead · Plano B');
+        appendMessage('assistant', buildReply(value), 'Merlin Stead · Resposta local');
       }
-    } else {
-      appendMessage('assistant', buildReply(value), 'Merlin Stead · Resposta demonstrativa');
-    }
+    } catch (error) {
+      console.error('Falha ao enviar mensagem:', error);
+      appendMessage('assistant', '<p>Não consegui processar o envio. Verifique a imagem ou tente novamente.</p>', 'Merlin Stead · Erro');
+    } finally {
+      if (pendingMessage?.isConnected) pendingMessage.remove();
+      requestInProgress = false;
+      setComposerBusy(false);
 
-    setComposerBusy(false);
-
-    if (input) {
-      input.value = '';
-      input.focus();
+      if (submitted && input) {
+        input.value = '';
+        input.focus();
+      }
+      if (submitted) clearImageAttachment();
     }
-    const imageInput = document.querySelector('#imageInput');
-    if (imageInput) imageInput.value = '';
   }
+
+  function clearImageAttachment() {
+    if (imageInput) imageInput.value = '';
+    if (selectedPreviewUrl) URL.revokeObjectURL(selectedPreviewUrl);
+    selectedPreviewUrl = '';
+    if (attachmentPreviewImage) attachmentPreviewImage.removeAttribute('src');
+    if (attachmentPreviewName) attachmentPreviewName.textContent = '';
+    if (attachmentPreview) attachmentPreview.hidden = true;
+  }
+
+  imageInput?.addEventListener('change', () => {
+    const file = imageInput.files?.[0];
+    if (selectedPreviewUrl) URL.revokeObjectURL(selectedPreviewUrl);
+    selectedPreviewUrl = '';
+    if (attachmentPreviewImage) attachmentPreviewImage.removeAttribute('src');
+    if (attachmentPreviewName) attachmentPreviewName.textContent = '';
+    if (attachmentPreview) attachmentPreview.hidden = true;
+    if (!file) return;
+
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+      clearImageAttachment();
+      appendMessage('assistant', '<p>Selecione uma imagem PNG, JPEG ou WebP.</p>', 'Merlin Stead');
+      return;
+    }
+
+    selectedPreviewUrl = URL.createObjectURL(file);
+    if (attachmentPreviewImage) attachmentPreviewImage.src = selectedPreviewUrl;
+    if (attachmentPreviewName) attachmentPreviewName.textContent = file.name;
+    if (attachmentPreview) attachmentPreview.hidden = false;
+  });
 
   window.setPreset = setPreset;
   window.askQuick = send;

@@ -31,17 +31,28 @@ Os arquivos anteriores `docs/05-tecnologia.md` e `docs/06-integracoes.md` foram 
 
 ## Estado atual do projeto
 
-> Atualização realizada em 14/12/2026 com base nos PDFs das Aulas 06, 07 e 08 e na decisão de arquitetura Electron + Gemini.
+> Atualização realizada em 15/12/2026 com base nos PDFs das Aulas 06 a 09 e na execução do projeto Electron + Gemini.
 
 - **Planejamento:** completo e registrado nos documentos da pasta `docs/`.
 - **Arquitetura desktop:** estrutura Electron criada em `main.js`, `preload.js` e `package.json`.
 - **Interface:** existe uma prévia visual funcional em `ui/index.html` e `ui/teste-interface.html`.
+- **Anexos no chat:** a imagem selecionada aparece antes do envio com miniatura, nome e opção de remover; após envio, permanece no balão da conversa.
+- **Saudação:** exibida somente na abertura do chat; respostas seguintes vão direto ao assunto.
 - **Integração Gemini:** validada com teste mínimo em 14/12/2026; modelo `gemini-3.5-flash-lite`, status HTTP `200`.
 - **Modelo anterior:** `gemini-2.5-flash` foi substituído porque deixou de estar disponível para novos usuários.
 - **Segurança da chave:** `.env` está ignorado pelo Git; `.env.example` contém apenas o formato, sem chave real.
-- **API/RAG:** não foi implementada no protótipo atual; consultas externas e dados verificados continuam pendentes.
-- **Webhook de handoff:** não foi implementado; a interface não envia dados.
+- **Base local/RAG:** `data/requisitos-jogos.json` contém 15 jogos/emuladores e é consultada para enriquecer o contexto da Gemini.
+- **Webhook de handoff:** código POST implementado; teste real pendente da URL `HANDOFF_WEBHOOK_URL` no `.env`.
 - **LGPD e segurança:** o protótipo solicita somente hardware técnico e não solicita dados pessoais.
+
+### Métricas e testes
+
+- 15 casos de teste estão especificados em `docs/09-testes.md`.
+- **Execução confirmada:** 0/15 casos finais registrados até esta atualização. Isso representa 0% de cobertura executada, não taxa de acerto zero.
+- **Taxa de sucesso, taxa de falha, precisão JSON e tempo médio:** ainda sem resultado, pois os casos não foram rodados e cronometrados.
+- **Integridade estrutural do JSON:** 15/15 registros têm os campos obrigatórios (100%); isso valida o formato, não a precisão factual dos requisitos.
+- **Verificações automatizadas:** sintaxe JavaScript e JSON validados; `npm run check-env` confirma presença da variável sem imprimir segredo. Isso não substitui os testes de uso.
+- **Chat:** imagem mostra prévia/nome antes do envio e pode ser removida; saudação aparece apenas na abertura.
 
 ### Análise dos anexos
 
@@ -56,11 +67,11 @@ Foram analisados quatro PDFs oficiais disponíveis na pasta local:
 
 1. Revogar a chave compartilhada anteriormente e gerar uma chave nova no Google AI Studio.
 2. Copiar `.env.example` para `.env` e configurar `GEMINI_API_KEY` sem publicar o arquivo.
-3. Implementar ao menos uma base RAG, JSON ou planilha verificável de requisitos.
-4. Implementar e testar o webhook de handoff.
+3. Executar teste ao vivo do webhook após configurar `HANDOFF_WEBHOOK_URL`.
+4. Verificar os dados da base JSON contra fontes oficiais e registrar as fontes/versões.
 5. Criar protótipo navegável no Electron ou Figma e registrar o link/arquivo.
 6. Executar os 15 casos previstos em `docs/09-testes.md` e calcular as métricas.
-7. Executar testes rápidos de usabilidade, corrigir pelo menos uma falha e repetir um teste de regressão.
+7. Executar e registrar o teste de usabilidade/regressão da prévia de imagem e saudação única.
 8. Preparar prints ou vídeo para o plano B da apresentação.
 
 ## Relatório atual — concluído e pendente

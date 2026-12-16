@@ -483,6 +483,78 @@
 
     .send-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
 
+    .attach-btn {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      display: grid;
+      place-items: center;
+      color: var(--gold-soft);
+      background: linear-gradient(145deg, rgba(42, 33, 65, 0.96), rgba(17, 26, 43, 0.98));
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 0 14px rgba(245,158,11,0.08);
+      transition: color 0.16s, border-color 0.16s, box-shadow 0.16s, transform 0.16s;
+    }
+
+    .attach-btn:hover:not(:disabled),
+    .attach-btn:focus-visible {
+      color: #fff;
+      border-color: var(--mana-cyan);
+      box-shadow: 0 0 0 3px rgba(34,211,238,0.12), 0 0 18px rgba(34,211,238,0.2);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .attach-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .attach-btn svg { width: 21px; height: 21px; }
+
+    .visually-hidden-file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      flex: 0 0 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .attachment-preview {
+      min-width: 0;
+      max-width: 210px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px 4px 4px;
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(42, 33, 65, 0.96), rgba(17, 26, 43, 0.98));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .attachment-preview[hidden] { display: none; }
+    .attachment-preview img { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 8px; object-fit: cover; }
+    .attachment-meta { min-width: 0; display: grid; gap: 1px; }
+    .attachment-state { color: var(--gold-soft); font-size: 0.62rem; line-height: 1; }
+    .attachment-name { max-width: 120px; overflow: hidden; color: var(--text-main); font-size: 0.7rem; text-overflow: ellipsis; white-space: nowrap; }
+    .attachment-remove {
+      width: 25px;
+      height: 25px;
+      flex: 0 0 25px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--text-muted);
+      background: transparent;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .attachment-remove:hover, .attachment-remove:focus-visible { color: #fff; background: rgba(239,68,68,0.2); outline: 1px solid var(--crimson); }
+
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -610,17 +682,27 @@
         <div class="msg-row merlin">
           <div class="avatar merlin" title="Merlin Stead">🧙‍♂️</div>
           <div class="bubble">
-            Olá! Eu sou o <strong>Merlin Stead</strong>. Vou te ajudar com a compatibilidade de jogos no seu PC.<br /><br />
-            Já carreguei o perfil básico ali no seu <strong>Grimório</strong> à esquerda (você pode editar suas peças ou escolher outro perfil). Me diga qual jogo você quer testar!
+            Olá! Eu sou o <strong>Merlin Stead</strong>. Qual jogo ou emulador você quer verificar?
           </div>
         </div>
       </section>
 
       <form class="composer" onsubmit="handleSubmit(event)">
-        <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Enviar imagem" title="Enviar imagem" style="max-width:96px;" />
+        <div id="attachmentPreview" class="attachment-preview" hidden aria-live="polite">
+          <img id="attachmentPreviewImage" alt="Prévia da imagem selecionada" />
+          <span class="attachment-meta"><span class="attachment-state">Anexado</span><span id="attachmentPreviewName" class="attachment-name"></span></span>
+          <button class="attachment-remove" type="button" aria-label="Remover imagem selecionada" title="Remover imagem" onclick="clearImageAttachment()">×</button>
+        </div>
+        <button class="attach-btn" type="button" aria-label="Anexar imagem" title="Anexar imagem para análise" onclick="document.getElementById('imageInput').click()">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m8.5 12.5 6.7-6.7a3.1 3.1 0 0 1 4.4 4.4l-9.2 9.2a5 5 0 0 1-7.1-7.1l9.2-9.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
         <input id="promptInput" type="text" placeholder="Pergunte ao oráculo (ex.: Stardew Valley, GTA V, emulador de PS2) ou envie uma imagem..." autocomplete="off" />
         <button class="send-btn" type="submit">Lançar ⚡</button>
       </form>
+      <input id="imageInput" class="visually-hidden-file" type="file" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-hidden="true" />
+
     </main>
   </div>
 
@@ -765,6 +847,7 @@
         ? `<p>Chamado técnico enviado ao suporte. Status HTTP ${result.status}.</p>`
         : `<p>Não foi possível enviar o chamado. ${result.text}</p>`);
     }
+
   </script>
   <script src="merlin-demo.js"></script>
 </body>

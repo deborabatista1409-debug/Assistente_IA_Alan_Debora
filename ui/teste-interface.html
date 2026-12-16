@@ -220,6 +220,14 @@
     .composer:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(34, 211, 238, .09); }
     .composer input { color: var(--ink); }
     .composer input::placeholder { color: #738096; }
+    .attachment-preview { min-width: 0; max-width: 180px; height: 40px; display: flex; align-items: center; gap: 7px; padding: 3px 6px 3px 3px; border: 1px solid rgba(245,158,11,.38); border-radius: 9px; background: linear-gradient(145deg,#25113f,#10293b); }
+    .attachment-preview[hidden] { display: none; }
+    .attachment-preview img { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 6px; object-fit: cover; }
+    .attachment-meta { min-width: 0; display: grid; gap: 1px; }
+    .attachment-state { color: #fde68a; font-size: 9px; line-height: 1; }
+    .attachment-name { max-width: 95px; overflow: hidden; color: #f1f5f9; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .attachment-remove { width: 24px; height: 24px; flex: 0 0 24px; border: 0; border-radius: 6px; color: #aab6c6; background: transparent; cursor: pointer; }
+    .attachment-remove:hover, .attachment-remove:focus-visible { color: #fff; background: rgba(239,68,68,.2); outline: 1px solid #ef4444; }
     .send-button { background: linear-gradient(135deg, #5b2ca0, #174c68); color: #fff; }
     .send-button:hover { background: linear-gradient(135deg, #7138bd, #1d668a); }
     .privacy-note { color: #8491a4; }
@@ -455,8 +463,7 @@
           <div class="avatar" aria-hidden="true">🧙‍♂️</div>
           <div class="message-content">
             <span class="message-label">Merlin Stead · Assistente de IA</span>
-            <p>Olá! Eu sou o <strong>Merlin Stead</strong>. Vou te ajudar com a compatibilidade de jogos no seu PC.</p>
-            <p>Já carreguei o perfil básico ali no seu <strong>Grimório</strong> à esquerda (você pode editar suas peças ou escolher outro perfil). Me diga qual jogo você quer testar!</p>
+            <p>Olá! Eu sou o <strong>Merlin Stead</strong>. Qual jogo ou emulador você quer verificar?</p>
             <p class="result-note">Esta versão combina respostas locais verificáveis com explicações da IA Gemini. Requisitos devem ser confirmados por fontes oficiais.</p>
           </div>
         </article>
@@ -464,6 +471,11 @@
 
       <div class="composer-wrap">
         <form class="composer" id="chat-form">
+          <div id="attachmentPreview" class="attachment-preview" hidden aria-live="polite">
+            <img id="attachmentPreviewImage" alt="Prévia da imagem selecionada" />
+            <span class="attachment-meta"><span class="attachment-state">Anexado</span><span id="attachmentPreviewName" class="attachment-name"></span></span>
+            <button class="attachment-remove" type="button" aria-label="Remover imagem selecionada" title="Remover imagem" onclick="clearImageAttachment()">×</button>
+          </div>
           <input id="imageInput" name="image" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Enviar imagem" title="Enviar imagem" />
           <input id="prompt" name="prompt" type="text" autocomplete="off" placeholder="Pergunte ao oráculo ou envie uma imagem..." aria-label="Sua mensagem" />
           <button class="send-button" type="submit">Lançar ⚡</button>

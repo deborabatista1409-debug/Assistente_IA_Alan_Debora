@@ -257,10 +257,16 @@ isFirstAgentRequest: ${isFirstAgentRequest ? 'true' : 'false'}.`;
     return technicalMessage.slice(0, 1000);
   }
 
+  function isQuotaExhausted(status, technicalMessage) {
+    return status === 429 && /RESOURCE_EXHAUSTED|exceeded your current quota|current quota|billing details/i.test(technicalMessage);
+  }
+
   try {
     let response;
     let lastStatus = 0;
     let lastTechnicalMessage = '';
+
+    let quotaExhausted = false;
 
     if (marketIntent) {
       for (let attempt = 0; attempt <= 2; attempt += 1) {
@@ -272,20 +278,28 @@ isFirstAgentRequest: ${isFirstAgentRequest ? 'true' : 'false'}.`;
         lastTechnicalMessage = await readGeminiError(response);
         console.error(`[Gemini] status=${lastStatus} busca=googleSearch: ${lastTechnicalMessage}`);
 
-        const restricted = lastStatus === 429 || lastStatus === 403;
-        if (restricted && attempt < 2) {
-          const waitMs = attempt === 0 ? 2000 : 4000;
-          await new Promise((resolve) => setTimeout(resolve, waitMs));
+        quotaExhausted = isQuotaExhausted(lastStatus, lastTechnicalMessage);
+        if (quotaExhausted) break;
+
+        if (lastStatus === 429 && attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? 2000 : 4000));
           continue;
         }
 
-        if (lastStatus === 429 || lastStatus === 403) break;
+        if (lastStatus === 403) break;
 
         if (lastStatus === 503 && attempt < 2) {
           await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? 2000 : 4000));
           continue;
         }
         break;
+      }
+
+      if (quotaExhausted) {
+        return {
+          ok: false,
+          text: 'A consulta de preço não pôde ser realizada porque a cota da API Gemini foi esgotada. Aguarde o reset da cota ou confira os limites da conta no Google AI Studio.'
+        };
       }
 
       if (!response.ok && (lastStatus === 429 || lastStatus === 403)) {

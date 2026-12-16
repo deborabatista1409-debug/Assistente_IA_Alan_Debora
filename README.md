@@ -27,6 +27,7 @@ Comandos auxiliares:
 
 ```powershell
 npm.cmd run check-env
+npm.cmd run test:local
 npm.cmd run test:requirements
 npm.cmd run test-webhook
 ```
@@ -45,9 +46,11 @@ npm.cmd run test-webhook
 
 ## Testes e limites das métricas
 
+`npm.cmd run test:local` executa oito cenários automatizados das respostas locais (Stardew Valley, GTA V com GPU integrada, variação de caixa, ajuda com `dxdiag`, emulador de PS2, jogos leves, pergunta fora do escopo e pedido de ROM) e uma regressão para remover a miniatura de imagem. Esses testes verificam regras e conteúdo local da interface; não testam chamadas reais ao Gemini nem a integração com webhook.
+
 `npm run test:requirements` valida a estrutura da base e calcula acurácia, precisão, recall, F1 e matriz de confusão num conjunto fixo de consultas com nomes e aliases. Essa medição cobre **somente a correspondência de títulos à base**, não a precisão dos requisitos, respostas Gemini, compatibilidade real ou satisfação dos usuários.
 
-As taxas dos 15 cenários conversacionais descritos em [docs/09-testes.md](docs/09-testes.md) continuam pendentes de execução manual. Não há evidência suficiente para informar uma taxa global de acerto. O relatório do benchmark registra a amostra, as fórmulas e a matriz para permitir reproduzir o resultado.
+Na última execução, os oito cenários locais e o teste de regressão do anexo passaram. O benchmark da base também passou: 15/15 registros válidos e 20/20 correspondências. Os demais cenários conversacionais de [docs/09-testes.md](docs/09-testes.md), especialmente os que dependem do Gemini ou de serviços externos, continuam pendentes de validação. Esses resultados não representam uma taxa global de acerto do assistente. O relatório do benchmark registra a amostra, as fórmulas e a matriz para permitir reproduzir o resultado.
 
 ## Documentação
 

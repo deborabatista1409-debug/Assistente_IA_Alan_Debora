@@ -381,6 +381,7 @@
   window.setPreset = setPreset;
   window.askQuick = send;
   window.submitPrompt = send;
+  window.clearImageAttachment = clearImageAttachment;
   window.handleSubmit = (event) => {
     event.preventDefault();
     send(input?.value);

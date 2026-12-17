@@ -555,6 +555,10 @@
     }
     .attachment-remove:hover, .attachment-remove:focus-visible { color: #fff; background: rgba(239,68,68,0.2); outline: 1px solid var(--crimson); }
 
+    .satisfaction-widget { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: var(--text-muted); font-size: 0.78rem; }
+    .satisfaction-btn { min-width: 48px; padding: 5px 10px; border: 1px solid var(--border-gold); border-radius: 8px; color: var(--text-main); background: rgba(255,255,255,0.04); cursor: pointer; }
+    .satisfaction-btn:hover, .satisfaction-btn:focus-visible { border-color: var(--mana-cyan); color: var(--mana-cyan); outline: none; }
+
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -846,6 +850,7 @@
       appendMessage('merlin', result.ok
         ? `<p>Chamado técnico enviado ao suporte. Status HTTP ${result.status}.</p>`
         : `<p>Não foi possível enviar o chamado. ${result.text}</p>`);
+      window.requestSatisfaction?.();
     }
 
   </script>

@@ -9,6 +9,7 @@
     "dev": "electron . --disable-gpu",
     "check-env": "node scripts/check-env.js",
     "test-webhook": "node scripts/test-webhook.js",
+    "test:webhook:local": "node scripts/test-webhook-local.js",
     "test:requirements": "node scripts/evaluate-requirements.js",
     "test:local": "node scripts/test-local-flows.js"
   },

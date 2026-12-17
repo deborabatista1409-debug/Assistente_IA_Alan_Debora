@@ -3,6 +3,7 @@ const { app, BrowserWindow, ipcMain, shell } = require('electron');
 require('dotenv').config();
 const fs = require('fs');
 const { findRequirement } = require('./requirements');
+const { enviarHandoff } = require('./handoff');
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
@@ -15,47 +16,6 @@ try {
   requirementsDatabase = JSON.parse(fs.readFileSync(REQUIREMENTS_PATH, 'utf8'));
 } catch (error) {
   console.error('Não foi possível carregar data/requisitos-jogos.json:', error.message);
-}
-
-async function enviarHandoff(dadosTecnicos) {
-  const url = process.env.HANDOFF_WEBHOOK_URL;
-  if (!url || url.includes('seu-endpoint')) {
-    return { ok: false, status: 0, text: 'URL de webhook ainda não configurada no arquivo .env.' };
-  }
-
-  const payload = {
-    evento: 'handoff_humano_merlin_stead',
-    canal: 'electron_chat_web',
-    timestamp: new Date().toISOString(),
-    dados_tecnicos: {
-      jogo_consultado: dadosTecnicos?.jogo_consultado || 'Não informado',
-      cpu: dadosTecnicos?.hardware?.cpu || 'Não informada',
-      ram_gb: dadosTecnicos?.hardware?.ram ?? null,
-      gpu: dadosTecnicos?.hardware?.gpu || 'Não informada',
-      armazenamento_gb: dadosTecnicos?.hardware?.storage ?? null,
-      diagnostico: dadosTecnicos?.diagnostico || 'Não informado'
-    },
-    dados_pessoais: 'Nenhum dado pessoal enviado'
-  };
-
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(15000)
-    });
-
-    if (!response.ok) {
-      console.error(`[Webhook] status=${response.status}`);
-      return { ok: false, status: response.status, text: 'O webhook rejeitou o chamado.' };
-    }
-
-    return { ok: true, status: response.status, text: 'Chamado técnico enviado ao suporte.' };
-  } catch (error) {
-    console.error('[Webhook] falha:', error.message);
-    return { ok: false, status: 0, text: 'Não foi possível conectar ao webhook.' };
-  }
 }
 
 function createWindow() {

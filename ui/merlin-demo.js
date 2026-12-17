@@ -11,7 +11,7 @@
   const games = [
     {
       key: 'stardew',
-      matches: ['stardew'],
+      matches: ['stardew valley'],
       name: 'Stardew Valley',
       genre: 'RPG / simulação',
       summary: 'RPG de fazenda, mineração e convivência em uma pequena vila.',
@@ -141,6 +141,22 @@
     return messageElement;
   }
 
+  function appendSatisfactionPrompt() {
+    appendMessage('assistant', `<div class="satisfaction-widget">
+      <span>Essa resposta resolveu sua dúvida?</span>
+      <button class="satisfaction-btn" type="button" data-satisfaction="yes">Sim</button>
+      <button class="satisfaction-btn" type="button" data-satisfaction="no">Não</button>
+    </div>`, 'Avaliação rápida');
+  }
+
+  messages?.addEventListener('click', (event) => {
+    const button = event.target.closest?.('[data-satisfaction]');
+    const widget = button?.closest('.satisfaction-widget');
+    if (!button || !widget || button.disabled) return;
+
+    widget.innerHTML = '<span>Obrigado pela avaliação.</span>';
+  });
+
   function classifyGpu(gpu) {
     const dedicated = /\b(gtx|rtx|radeon\s*rx|rx\s*\d|arc\s*[a-z]?\d)/i.test(gpu);
     const match = gpu.match(/(\d+(?:[.,]\d+)?)\s*gb\b/i);
@@ -174,6 +190,10 @@
   }
 
   function gameReply(game, hardware) {
+    if (!hardware.cpu || hardware.ram === null || !hardware.gpu) {
+      return '<p>Para avaliar a compatibilidade, informe CPU, GPU e RAM do computador. Se não souber encontrar esses dados, posso orientar você com o dxdiag.</p>';
+    }
+
     const comparison = compareRequirements(game, hardware);
     const currentGpu = classifyGpu(hardware.gpu);
     let advice;
@@ -219,6 +239,9 @@
   function buildReply(text) {
     const query = String(text || '').toLowerCase().trim();
 
+    if (containsPersonalData(text)) {
+      return '<p>Por segurança, não envie dados pessoais. Remova o e-mail, telefone, CPF ou endereço da mensagem e tente novamente.</p>';
+    }
     if (/(rom|bios|crack).*(baix|download|link)|(?:baix|download|link).*(rom|bios|crack)|pirataria/i.test(query)) {
       return '<p>Não forneço ROMs, BIOS, cracks ou links piratas. Posso ajudar com compatibilidade e opções legais.</p>';
     }
@@ -238,6 +261,13 @@
 
     const game = games.find((item) => item.matches.some((match) => query.includes(match)));
     return game ? gameReply(game, readHardware()) : fallbackReply();
+  }
+
+  function containsPersonalData(value) {
+    const text = String(value || '');
+    return /\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b/i.test(text)
+      || /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/.test(text)
+      || /\b(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2}\)?[\s.-]?)?\d{4,5}[\s.-]?\d{4}\b/.test(text);
   }
 
   function humanHandoff() {
@@ -260,6 +290,7 @@
   function isLocalIntentHandled(text) {
     const query = text.toLowerCase().trim();
 
+    if (containsPersonalData(text)) return true;
     if (/\b(instala(r|[çc][aã]o)|alterar|mudar|configurar automaticamente|driver)\b/i.test(query)) return true;
     if (/(rom|bios|crack).*(baix|download|link)|(?:baix|download|link).*(rom|bios|crack)|pirataria/i.test(query)) return true;
     if (/falar com (um )?(humano|atendente|algu[eé]m)|atendimento humano/i.test(query)) return true;
@@ -298,6 +329,12 @@
     let submitted = false;
 
     try {
+      if (containsPersonalData(value)) {
+        submitted = true;
+        appendMessage('assistant', buildReply(value), 'Merlin Stead · Privacidade');
+        return;
+      }
+
       const selectedImage = await readSelectedImage();
       if (!value && !selectedImage) return;
 
@@ -345,6 +382,7 @@
         input.focus();
       }
       if (submitted) clearImageAttachment();
+      if (submitted) appendSatisfactionPrompt();
     }
   }
 
@@ -382,6 +420,7 @@
   window.askQuick = send;
   window.submitPrompt = send;
   window.clearImageAttachment = clearImageAttachment;
+  window.requestSatisfaction = appendSatisfactionPrompt;
   window.handleSubmit = (event) => {
     event.preventDefault();
     send(input?.value);

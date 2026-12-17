@@ -14,7 +14,7 @@ Abordagem híbrida: regras locais atendem algumas intenções conhecidas e calcu
 | Base contextual | `data/requisitos-jogos.json` contém 15 registros e pode ser anexada ao contexto Gemini quando o nome é reconhecido. Não há fontes nem datas de conferência nos registros. |
 | Integração | O processo principal do Electron envia requisições HTTPS à API Gemini. A chamada real depende de chave válida, rede, disponibilidade e cotas do provedor. |
 
-O código integra Electron e Gemini, mas a execução completa da API neste ambiente não foi confirmada: não há chave configurada. Alguns fluxos da interface são locais e demonstrativos; a base JSON não é usada como referência oficial ou benchmark factual.
+Uma chamada neutra de conectividade Gemini respondeu HTTP 200 nesta revisão. Isso confirma acesso ao endpoint, não valida a qualidade das respostas do assistente. O uso continua dependendo de `GEMINI_API_KEY`, rede e disponibilidade do provedor. Alguns fluxos são locais e demonstrativos; a base JSON não é uma referência oficial nem um benchmark factual.
 
 ## Comparação das opções
 
@@ -24,7 +24,7 @@ O código integra Electron e Gemini, mas a execução completa da API neste ambi
 | Custo | Depende da cota e dos preços do provedor | Sem cobrança por chamada do modelo local; exige recursos do computador | Sem custo de API |
 | Privacidade | Texto, hardware e, se enviado, imagem podem ser transmitidos ao Google | Pode manter processamento local, conforme configuração | Processamento local |
 | Riscos | Internet, cota, disponibilidade, alucinação e exposição de conteúdo enviado | Desempenho, manutenção e compatibilidade de hardware | Cobertura limitada e dados que podem ficar desatualizados |
-| Situação | API chamada pelo processo principal; credencial ainda precisa ser configurada | Não implementada | Ativa na prévia para fluxos limitados |
+| Situação | API chamada pelo processo principal; configuração e conectividade verificadas, qualidade conversacional ainda não avaliada | Não implementada | Ativa na prévia para fluxos limitados |
 
 ## Justificativa
 
@@ -34,9 +34,9 @@ As respostas não devem chamar de “oficiais” os requisitos da base JSON: seu
 
 ## Canais previstos
 
-- Principal: aplicativo desktop Windows com interface de chat.
+- Canal implementado: aplicativo desktop Windows com interface de chat Electron.
 - Desenvolvimento/inspeção: arquivos HTML locais.
-- Fora do escopo atual: WhatsApp, Telegram e serviço web publicado.
+- Não implementados: WhatsApp, Telegram e serviço web publicado.
 
 ## Riscos e como reduzir
 

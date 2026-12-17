@@ -34,14 +34,9 @@ Entende linguagem natural e contexto para apoiar o usuário na verificação de 
 
 ## Atualização de estado — prévia atual
 
-A proposta continua válida, mas o projeto hoje possui uma **prévia visual demonstrativa**, não uma integração completa com Electron e API Gemini.
+A proposta descreve a visão do produto; o estado implementado é mais restrito. O projeto atual é um aplicativo desktop Electron para Windows, com respostas locais demonstrativas para Stardew Valley e GTA V e integração Gemini no processo principal. Uma chamada neutra de conectividade Gemini respondeu HTTP 200; isso não mede a qualidade das respostas do assistente. A base local fornece contexto a algumas chamadas, mas seus 15 registros não têm fonte nem data de verificação. O botão de handoff aciona o handler configurado; a entrega real depende de `HANDOFF_WEBHOOK_URL` com endpoint HTTPS controlado pela equipe.
 
-- O Electron pode empacotar a interface web atual como aplicativo Windows.
-- A API Gemini pode gerar explicações em linguagem natural.
-- A compatibilidade técnica deve continuar sendo calculada por regras locais usando requisitos confirmados.
-- O RAG, a API de requisitos e o atendimento humano ainda não estão conectados.
-
-Assim, os critérios de sucesso desta documentação devem ser considerados metas do projeto completo, não resultados já validados pela prévia atual.
+Os resultados de compatibilidade apresentados na interface são demonstrativos e não garantem execução. Os critérios de sucesso abaixo permanecem metas, não resultados medidos.
 
 ## Critérios de sucesso
 - O usuário consegue informar (ou enviar) as especificações do seu dispositivo e receber uma resposta de compatibilidade em menos de 1 minuto.

@@ -11,7 +11,7 @@
 - **Cores:** tema escuro com destaque dourado, vermelho e verde para estados.
 - **Propósito:** coletar o hardware, apresentar compatibilidade e orientar ajustes ou alternativas.
 
-As telas HTML atuais podem ser carregadas dentro da janela Electron. Para chamadas Gemini e chaves, o código de interface não deve acessar diretamente APIs que exponham credenciais.
+A interface HTML é carregada na janela Electron. A chamada Gemini ocorre no processo principal; a chave não é exposta ao renderer. O uso real depende de configuração e disponibilidade da API.
 
 ## Mapa da jornada
 
@@ -22,7 +22,8 @@ As telas HTML atuais podem ser carregadas dentro da janela Electron. Para chamad
 | Perguntar | Digita o jogo ou escolhe feitiço rápido | Atenção | Resposta rápida e exemplos visuais |
 | Resolver | Recebe mínimo, recomendado e veredito | Alívio ou preocupação | Destacar gargalo e próximo passo |
 | Alternativa | Pergunta sobre leve/emulador | Busca de opção | Mostrar pelo menos duas opções legais |
-| Transferir | Solicita pessoa ou repete uma falha | Impaciência | Informar que o handoff da interface ainda não está conectado e não envia dados |
+| Transferir | Aciona “Escalar para Suporte Técnico” | Busca de atendimento | Confirmar envio somente quando o webhook configurado responder com sucesso |
+| Avaliar | Responde Sim ou Não após a resposta | Desejo de concluir ou pedir mais ajuda | Agradecer sem persistir nem transmitir a escolha |
 
 ## Telas existentes
 
@@ -31,6 +32,8 @@ A prévia utiliza duas variantes em `ui/`:
 - `ui/index.html`: interface principal com chat, hardware lateral e perfis rápidos.
 - `ui/teste-interface.html`: variante de teste da interface.
 - `ui/merlin-demo.js`: respostas demonstrativas compartilhadas.
+
+A base JSON contém 15 registros e pode fornecer contexto a certas chamadas Gemini; não possui fontes nem datas de verificação. Os resultados locais de compatibilidade são demonstrativos e não garantem execução.
 
 Telas conceituais necessárias:
 
@@ -60,7 +63,13 @@ Não há link de protótipo Figma anexado ao repositório nesta revisão.
 
 ### Handoff
 
-> O encaminhamento para uma pessoa está previsto, mas não está conectado nesta prévia. Nenhum dado foi enviado.
+> O envio depende do endpoint de suporte configurado. Se não estiver disponível, o Merlin informa que o chamado não foi enviado.
+
+### Satisfação
+
+> Essa resposta resolveu sua dúvida? **Sim** · **Não**
+
+A escolha é confirmada localmente, mas não é armazenada nem transmitida; portanto, não há cálculo de CSAT nesta versão.
 
 ## Checklist de acessibilidade
 
@@ -68,7 +77,7 @@ Não há link de protótipo Figma anexado ao repositório nesta revisão.
 | :--- | :--- |
 | Linguagem simples | Adequada; há explicações de CPU, RAM e GPU |
 | Uso do teclado | Campos e botões são elementos HTML nativos; verificar ordem de foco em navegação completa |
-| Contrast | Verificar todas as combinações de texto/fundo com ferramenta de contraste antes da apresentação |
+| Contraste | Verificar todas as combinações de texto/fundo com ferramenta de contraste antes da apresentação |
 | Não usar somente cor | Os cartões usam texto e ícones além da cor de estado |
 | Área de toque | Botões visíveis, mas devem ser testados em celular para garantir altura e espaçamento adequados |
 | Zoom | Layout deve ser retestado em zoom de 200% e em telas estreitas |

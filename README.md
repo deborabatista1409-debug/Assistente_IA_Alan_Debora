@@ -44,13 +44,14 @@ Para habilitar o botão “Escalar para Suporte Técnico”, configure `HANDOFF_
 - Uma base JSON de 15 jogos/emuladores usada para incluir contexto em certas chamadas Gemini. Os registros ainda não incluem fonte nem data de verificação, então não devem ser tratados como requisitos oficiais.
 - Botão de handoff conectado ao webhook configurado em `HANDOFF_WEBHOOK_URL`; sem URL, a interface informa que o envio não foi feito.
 - Pergunta de satisfação “Essa resposta resolveu sua dúvida?” com opções Sim/Não após respostas locais, Gemini e handoff; o feedback fica apenas na sessão, sem coleta ou envio externo.
+- A avaliação é anônima e não é persistida; portanto, o projeto ainda não calcula uma nota CSAT.
 - Campos para anexar imagens e consultar a IA; confirme a configuração e disponibilidade da API antes de demonstrar esse fluxo.
 
 ## Testes e limites das métricas
 
 `npm.cmd run test:local` executa os 15 cenários conversacionais locais documentados em [docs/09-testes.md](docs/09-testes.md), a regressão para remover a miniatura e a interação local de satisfação. TC12 e TC14 usam verificações controladas para simular indisponibilidade da API e impedir o envio de dado pessoal. `npm.cmd run test:webhook:local` testa o payload real do handler usando somente loopback, sem endpoint externo. Esses testes não substituem a avaliação de qualidade das respostas reais do Gemini nem a validação do endpoint de suporte da equipe.
 
-`npm run test:requirements` valida a estrutura da base e calcula acurácia, precisão, recall, F1 e matriz de confusão num conjunto fixo de consultas com nomes e aliases. Essa medição cobre **somente a correspondência de títulos à base**, não a precisão dos requisitos, respostas Gemini, compatibilidade real ou satisfação dos usuários.
+`npm.cmd run test:requirements` valida a estrutura da base e calcula acurácia, precisão, recall, F1 e matriz de confusão num conjunto fixo de consultas com nomes e aliases. Essa medição cobre **somente a correspondência de títulos à base**, não a precisão dos requisitos, respostas Gemini, compatibilidade real ou satisfação dos usuários.
 
 Os testes locais verificam os 15 cenários, o anexo, o feedback e o payload do webhook em loopback. Para que o botão de suporte entregue um chamado real, falta apenas configurar e validar a URL HTTPS oficial da equipe. A chamada neutra Gemini confirmou conectividade HTTP 200, sem avaliar a qualidade geral das respostas. O benchmark da base: 15/15 registros válidos e 20/20 correspondências. Esses resultados não representam uma taxa global de acerto do assistente.
 

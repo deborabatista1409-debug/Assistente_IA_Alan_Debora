@@ -1,13 +1,13 @@
 # Fluxos do assistente
 
-> **Projeto:** Merlin Stead · **Dupla:** Alan e Debora · **Canal:** Chat web (navegador)
+> **Projeto:** Merlin Stead · **Dupla:** Alan e Debora · **Canal:** aplicativo desktop Electron para Windows
 
 ## Visão geral e arquitetura do fluxo
 - **Tipo de fluxo:** **Híbrido** — combina regras e decisões estruturadas (coleta de especificações, verificação de requisitos, menu de opções e fallback em níveis) com IA generativa (entendimento de linguagem natural e explicações didáticas dentro dos limites do escopo).
 - **Camadas do assistente:**
   - **Cérebro:** LLM com regras do guia de estilo + base de requisitos de jogos e emuladores.
   - **Fluxo:** diálogos, decisões, tratamentos de falha e handoff com contexto.
-  - **Canal:** **Chat web** (interface de navegador para computador e celular).
+  - **Canal:** aplicativo desktop Electron para Windows, com interface local HTML/CSS/JavaScript.
 
 ---
 
@@ -32,7 +32,7 @@
 
 O "caminho feliz" representa o cenário ideal em que o usuário informa o jogo/emulador e o hardware e recebe o veredito completo em até **4 trocas de mensagem**:
 
-1. **Início e boas-vindas:** O Merlin Stead se apresenta no chat web como assistente de IA e pergunta qual jogo ou emulador o usuário quer testar e quais são as especificações do computador.
+1. **Início e boas-vindas:** O Merlin Stead se apresenta na interface desktop como assistente de IA e pergunta qual jogo ou emulador o usuário quer testar e quais são as especificações do computador.
 2. **Recebimento do pedido (`verificar_compatibilidade`):** O usuário informa o jogo desejado (e, opcionalmente, já envia seu hardware).
 3. **Decisão — Hardware já informado?**
    - Se ainda não informou, o assistente pede **processador (CPU)**, **memória RAM**, **placa de vídeo (GPU)** e **armazenamento**.
@@ -42,7 +42,7 @@ O "caminho feliz" representa o cenário ideal em que o usuário informa o jogo/e
    - **Roda no mínimo:** informa que atende aos requisitos mínimos, aponta limitações e sugere ajustes gráficos (ex.: resolução 720p, qualidade no baixo).
 6. **Próximo passo e encerramento:** Pergunta se o usuário deseja testar outro jogo, ver alternativas ou encerrar o atendimento com a despedida padrão.
 
-### Exemplo de conversa no caminho feliz (Chat web)
+### Exemplo conceitual de conversa no caminho feliz
 > **Merlin Stead:** Oi! Eu sou o Merlin Stead, seu assistente de IA para compatibilidade de jogos e emuladores. Me diga qual jogo você quer testar e as configurações do seu PC (ou me peça ajuda para encontrar esses dados)!  
 > **Usuário:** Quero saber se Stardew Valley roda no meu notebook. Tenho um i3 de 10ª geração, 8GB de RAM e vídeo integrado.  
 > **Merlin Stead:** Boa notícia: **roda tranquilo!** O seu notebook supera os requisitos mínimos e atende bem ao recomendado para Stardew Valley. Ele é um RPG de fazenda e simulação bem leve. Quer que eu te mande o resumo e o link do trailer oficial ou quer testar outro jogo?  
@@ -64,7 +64,7 @@ O "caminho feliz" representa o cenário ideal em que o usuário informa o jogo/e
 ### Fluxo alternativo 2 — Jogo não roda, busca de alternativas leves ou emuladores (`pedir_alternativa_leve` / `consultar_emulador`)
 1. Na análise de compatibilidade, o assistente identifica que o hardware está abaixo do requisito mínimo (**Não recomendado**).
 2. Em vez de encerrar apenas com "não roda", o Merlin explica de forma simples qual componente é o gargalo (ex.: falta de GPU dedicada ou pouca RAM).
-3. O assistente oferece dois caminhos no chat web:
+3. O assistente oferece dois caminhos na interface desktop:
    - Sugerir **pelo menos 2 jogos parecidos mais leves** dentro do mesmo gênero; ou
    - Indicar **emuladores compatíveis** com o aparelho (ex.: consoles retrô mais leves) e orientações básicas de configuração.
 4. O usuário escolhe uma das opções (ou muda de ideia e digita outro jogo), retomando a análise sem precisar reiniciar a conversa.
@@ -91,23 +91,19 @@ Quando não entender a mensagem do usuário, o Merlin Stead alterna entre varia�
 
 ### Fallback em níveis (falhas repetidas)
 - **1ª falha:** Pede para o usuário reformular a pergunta com linguagem simples e dá um exemplo curto.
-- **2ª falha:** Apresenta um **menu de opções numerado** no chat web (*1. Verificar jogo · 2. Ver especificações do PC · 3. Emuladores compatíveis · 4. Falar com atendente*).
-- **3ª falha:** Realiza o **handoff para atendimento humano** (ou suporte da equipe) enviando todo o contexto coletado.
+- **2ª falha:** Apresenta um **menu de opções numerado** na interface desktop (*1. Verificar jogo · 2. Ver especificações do PC · 3. Emuladores compatíveis · 4. Falar com atendente*).
+- **3ª falha:** Apresenta a opção para o usuário acionar suporte; não envia automaticamente. O botão só confirma envio quando o handler retorna sucesso.
 
 ---
 
 ## Handoff para humano
 
 - **Quando transferir:**
-  1. Após a **3ª falha consecutiva** no entendimento da mensagem (fallback em níveis).
-  2. Quando o usuário solicitar explicitamente (intent `falar_com_humano`, ex.: *"quero falar com alguém"*).
-  3. Quando houver dúvida técnica fora da base padrão (ex.: hardware muito específico, notebook com placa híbrida com comportamento incomum ou jogo sem requisitos publicados).
-- **Como transferir (contexto enviado ao atendente):**
-  - Resumo curto da conversa até o momento;
-  - Última intent identificada e motivo do encaminhamento;
-  - Dados já coletados (`jogo`/`emulador` desejado e `cpu`, `ram`, `gpu`, `armazenamento`), para que o atendente humano não precise perguntar tudo de novo.
-- **O que dizer ao usuário no chat web:**
-  - *"Entendi! Vou encaminhar seu atendimento para uma pessoa da equipe dar uma olhada com você. Já enviei o resumo do que conversamos e as configurações que você informou para agilizar — aguarde só um instante na fila de atendimento."*
+   1. Quando o usuário aciona explicitamente o botão **Escalar para Suporte Técnico**.
+   2. Após falhas ou dúvidas fora da base, o Merlin pode orientar o usuário a acionar esse botão; não há envio automático nesses casos.
+- **Dados enviados pelo handler:** jogo consultado, CPU, RAM, GPU, armazenamento e diagnóstico; não envia histórico nem dados pessoais.
+- **Comportamento:** o botão aciona o handler IPC. Sem URL configurada ou em caso de falha, a interface informa que o chamado não foi enviado; só confirma envio após resposta HTTP de sucesso.
+- **Configuração:** requer `HANDOFF_WEBHOOK_URL` com endpoint HTTPS da equipe. HTTP é aceito apenas em loopback para testes locais.
 
 ---
 
@@ -120,12 +116,16 @@ Quando não entender a mensagem do usuário, o Merlin Stead alterna entre varia�
 ### Fonte editável do fluxo (Mermaid)
 ```mermaid
 flowchart TD
-    A(["Início: usuário entra no chat web"]) --> B["Boas-vindas e pergunta: qual jogo/emulador e quais as specs?"]
+    A(["Início: usuário entra na interface desktop"]) --> B["Boas-vindas e pergunta: qual jogo/emulador e quais as specs?"]
     B --> C{"Entendeu a mensagem?"}
     C -- "Não (1ª/2ª falha)" --> F1["Fallback em níveis: reformula ou exibe menu de opções"]
     F1 --> C
-    C -- "Não (3ª falha) ou pedido explícito" --> H["Handoff para humano com resumo, intent e specs"]
-    H --> Z(["Fim / Continua com atendente"])
+      C -- "Não (3ª falha)" --> F2["Oferece opção para acionar suporte"]
+      F2 --> C
+      C -- "Usuário aciona botão de suporte" --> H["Aciona handoff se endpoint estiver configurado"]
+      H --> Z{"Envio confirmado?"}
+      Z -- Sim --> Z1(["Confirma chamado enviado"])
+      Z -- Não --> Z2(["Informa que não foi enviado"])
     C -- Sim --> D{"Já informou CPU, RAM e GPU?"}
     D -- "Não (não sabe ver)" --> D1["Fluxo alt. 1: orienta Win+R -> dxdiag e coleta specs"]
     D1 --> E["Compara hardware com requisitos mínimos e recomendados"]
@@ -139,7 +139,7 @@ flowchart TD
     G2 --> I
     G3 --> I
     I -- Sim --> B
-    I -- Não --> Z2(["Despedida e fim"])
+   I -- Não --> Z3(["Despedida e fim"])
 ```
 
 ---
@@ -154,7 +154,7 @@ flowchart TD
 | Ajustes gráficos e alternativas leves | Implementado parcialmente com texto de orientação |
 | Emuladores PS1/PSP/PS2 | Implementado como orientação geral |
 | Fallback em níveis | Implementado localmente no script de demonstração |
-| Handoff para humano | **Planejado, mas não conectado**; a interface não envia dados |
-| API/RAG de requisitos | **Planejado, mas não conectado** |
+| Handoff para humano | Botão conectado ao handler IPC; envio externo depende de endpoint HTTPS configurado |
+| Gemini e contexto da base | Integração de API no processo principal; uso depende de chave. JSON de 15 registros pode fornecer contexto, sem fontes/data verificadas |
 
 Na demonstração atual, o fallback conhecido deve ser usado para jogos fora da base. O usuário deve receber uma mensagem de reformulação ou menu, nunca uma exigência fictícia de dados não disponíveis.

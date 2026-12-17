@@ -11,7 +11,7 @@ Pessoas que gostam de jogar no dia a dia perdem muito tempo pesquisando se um jo
 | :--- | :--- |
 | **Quem usa?** | Jogadores casuais e estudantes que usam PCs, notebooks básicos ou aparelhos do dia a dia |
 | **Qual o contexto?** | Em casa ou no tempo livre, antes de baixar, instalar ou comprar um jogo/emulador |
-| **Em que canal?** | Chat web / navegador (plataforma única definida para o projeto) |
+| **Em que canal?** | Aplicativo desktop Windows com Electron; interface local HTML/CSS/JavaScript |
 | **Familiaridade com tecnologia?** | Baixa a média (muitos não sabem identificar CPU, GPU ou ler tabelas de requisitos) |
 | **Que linguagem entende?** | Simples, direta e em português, traduzindo termos técnicos (RAM, GPU, FPS) |
 
@@ -37,13 +37,14 @@ O Merlin informa e orienta; decisões de compra e alterações no dispositivo co
 4. **RF04 — Orientar sobre emuladores:** indicar qual emulador é compatível com o dispositivo do usuário (ex.: consoles retrô mais leves vs. mais exigentes) com orientações básicas de configuração.
 5. **RF05 — Apresentar prévia informativa do jogo:** exibir resumo do gênero, estilo de jogabilidade e link para trailer/gameplay oficial para jogos compatíveis.
 6. **RF06 — Fallback e encaminhamento:** quando não encontrar os requisitos do jogo ou não entender a pergunta, avisar claramente o usuário e pedir mais detalhes em vez de inventar dados.
+7. **RF07 — Satisfação:** após cada resposta, perguntar se ela resolveu a dúvida e oferecer opções Sim/Não. Na versão atual, a escolha é apenas local e não é armazenada.
 
 ---
 
 ## Requisitos não funcionais
 1. **RNF01 — Rapidez de resposta:** responder às consultas de compatibilidade em até **10 segundos** após o envio dos dados.
 2. **RNF02 — Facilidade de uso:** concluir uma verificação completa (hardware + jogo + veredito) em até **4 mensagens**.
-3. **RNF03 — Acessibilidade e canal:** funcionar corretamente em navegador no computador e no celular, com texto legível e linguagem simples.
+3. **RNF03 — Acessibilidade e canal:** funcionar no aplicativo desktop Windows, com texto legível e linguagem simples.
 4. **RNF04 — Confiabilidade:** diferenciar explicitamente na resposta o que é *requisito mínimo* e o que é *requisito recomendado*.
 5. **RNF05 — Regra de negócio (LGPD e privacidade):** não solicitar nem armazenar dados pessoais sensíveis (nome completo, CPF, e-mail, localização ou arquivos pessoais).
 6. **RNF06 — Regra de negócio (legalidade):** não fornecer links de pirataria, cracks ou ROMs ilegais ao orientar sobre jogos e emuladores.
@@ -102,13 +103,14 @@ O Merlin informa e orienta; decisões de compra e alterações no dispositivo co
 
 | Requisito | Planejado | Estado na prévia atual | Evidência |
 | :--- | :---: | :--- | :--- |
-| RF01 — Receber especificações | Sim | Implementado parcialmente | Campos CPU, RAM, GPU e armazenamento/perfil básico em `ui/index.html` |
-| RF02 — Comparar requisitos | Sim | Implementado com base simulada | `ui/merlin-demo.js` contém dados de Stardew Valley e GTA V |
+| RF01 — Receber especificações | Sim | Campos na interface e orientação local; escopo é demonstrativo | `ui/index.html` e `ui/merlin-demo.js` |
+| RF02 — Comparar requisitos | Sim | Respostas locais demonstrativas para dois jogos; não garantem execução | `ui/merlin-demo.js`; resultados da interface são demonstrativos |
 | RF03 — Ajustes e alternativas | Sim | Implementado parcialmente | Respostas de ajustes e opções leves estão na interface |
 | RF04 — Orientar emuladores | Sim | Implementado com orientação geral | Explica PS1, PSP e PS2 sem links piratas |
 | RF05 — Prévia informativa | Sim | Implementado parcialmente | Gênero, resumo e trailer do Stardew Valley disponíveis na demonstração |
-| RF06 — Fallback seguro | Sim | Implementado na demonstração | O nome desconhecido gera reformulação e não inventa requisitos |
-| RNF05 — LGPD | Sim | Implementado no escopo da interface | Solicita somente dados técnicos; não persiste dados pessoais |
+| RF06 — Fallback seguro | Sim | Implementado localmente para intenções cobertas; demais respostas podem depender do Gemini | `ui/merlin-demo.js` e tratamento da API; validar os demais cenários |
+| RF07 — Pergunta de satisfação | Sim | Pergunta Sim/Não após respostas; feedback não persistido nem transmitido | `ui/merlin-demo.js`; sem cálculo de CSAT |
+| RNF05 — LGPD | Sim | Orientação prevista; não tratar como auditoria de privacidade completa | A chamada Gemini pode transmitir mensagem, histórico, hardware e imagem ao Google |
 | RNF06 — Legalidade | Sim | Implementado | Recusa links de ROMs, BIOS, cracks e pirataria |
 
-Os critérios quantitativos de sucesso (percentual de acerto, tempo de resposta e satisfação) ainda precisam ser medidos por um roteiro formal de testes.
+Os critérios quantitativos de sucesso (percentual de acerto conversacional, tempo de resposta e satisfação) ainda precisam ser medidos por um roteiro formal. O benchmark atual avalia somente correspondência de títulos à base: 20/20 no conjunto fixo, não a correção dos requisitos ou a compatibilidade real. Consulte `docs/09-testes.md` e `docs/RELATORIO-ATUAL.md` para o estado dos testes.

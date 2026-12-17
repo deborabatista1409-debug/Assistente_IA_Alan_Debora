@@ -78,7 +78,7 @@ Seguindo a identidade, o tom e a linguagem do **Merlin Stead** (informal e respe
 
 ## Aplicação da persona na prévia
 
-A identidade de **Merlin Stead** está aplicada no chat web atual: mensagens acolhedoras, linguagem simples, saídas diretas e transparência sobre dados simulados.
+A identidade de **Merlin Stead** está aplicada na interface desktop Electron. As respostas locais demonstrativas cobrem dois jogos e algumas intenções; respostas generativas dependem da configuração e disponibilidade da API Gemini.
 
 A prévia deve manter estas mensagens mesmo quando uma integração real não estiver disponível:
 - apresentar-se como assistente de IA;
